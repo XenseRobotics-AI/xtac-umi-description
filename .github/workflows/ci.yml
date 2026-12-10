@@ -14,6 +14,7 @@ jobs:
           cache: pip
       - run: python -m pip install -e '.[dev]'
       - run: python scripts/import_slave.py --check
+      - run: python scripts/import_slave_rs00.py --check
       - run: python scripts/generate_models.py --check
       - run: python scripts/generate_usd.py --check
       - run: python scripts/generate_master_models.py --check
@@ -28,13 +29,18 @@ jobs:
           from pathlib import Path
           import glob
           import os
-          from taccap_description import slave, master
-          paths = [slave.get_urdf_path(), slave.get_urdf_path(with_mount=True), slave.get_mjcf_path(), slave.get_usd_path(with_mount=True)]
-          paths += [f(side=s) for f in (master.get_urdf_path, master.get_mjcf_path, master.get_usd_path) for s in ("left", "right")]
+          from taccap_description import slave, slave_rs00, master
+          sides = ("left", "right")
+          urdfs = [slave.get_urdf_path(), slave.get_urdf_path(with_mount=True)]
+          urdfs += [slave_rs00.get_urdf_path(side=s, with_mount=m) for s in sides for m in (False, True)]
+          urdfs += [master.get_urdf_path(side=s) for s in sides]
+          paths = urdfs + [slave.get_mjcf_path(), slave.get_usd_path(with_mount=True)]
+          paths += [f(side=s) for f in (slave_rs00.get_mjcf_path, slave_rs00.get_usd_path, slave_rs00.get_config_path) for s in sides]
+          paths += [f(side=s) for f in (master.get_mjcf_path, master.get_usd_path) for s in sides]
           for p in paths:
               assert p.is_file() and "site-packages" in str(p), p
           import xml.etree.ElementTree as ET
-          for p in paths[:2] + paths[4:6]:
+          for p in urdfs:
               for mesh in ET.parse(p).getroot().iter("mesh"):
                   assert (p.parent / mesh.get("filename")).resolve().is_file(), mesh.get("filename")
           names = ZipFile(glob.glob(os.path.join(os.environ["GITHUB_WORKSPACE"], "dist", "*.whl"))[0]).namelist()
@@ -55,9 +61,14 @@ jobs:
           apt-get update -qq && apt-get install -y -qq ros-humble-xacro > /dev/null
           colcon build --base-paths src
           source install/setup.bash
-          for pkg in taccap_slave_description taccap_master_description; do
+          for pkg in taccap_slave_description taccap_slave_rs00_description taccap_master_description; do
             test -f "$(ros2 pkg prefix $pkg)/share/$pkg/package.xml"
           done
           xacro "$(ros2 pkg prefix taccap_slave_description)/share/taccap_slave_description/urdf/taccap_g1_slave.urdf.xacro" with_mount:=true > /tmp/slave.urdf
+          RS00="$(ros2 pkg prefix taccap_slave_rs00_description)/share/taccap_slave_rs00_description/urdf/taccap_g1_slave_rs00.urdf.xacro"
+          xacro "$RS00" side:=left with_mount:=true > /tmp/rs00_left.urdf
+          xacro "$RS00" side:=right > /tmp/rs00_right.urdf
+          grep -q taccap_mount_link /tmp/rs00_left.urdf && grep -q 'taccap_slave_rs00_description/meshes/right/' /tmp/rs00_right.urdf
+          ! xacro "$RS00" > /dev/null 2>&1
           xacro "$(ros2 pkg prefix taccap_master_description)/share/taccap_master_description/urdf/display_left.urdf.xacro" > /tmp/master.urdf
           grep -q taccap_mount_link /tmp/slave.urdf && grep -q left_follower_link /tmp/master.urdf

@@ -6,7 +6,8 @@ XTac-UMI G1 主从夹爪的坐标系、安装方式、link/joint 命名与末端
 URDF、Xacro、MJCF、USD 中均相同。
 
 **主夹爪**是手持夹爪（leader），**从夹爪**是装在机械臂上的夹爪（follower）。
-`<side>` 为 `left` 或 `right`。长度单位米，角度单位弧度。
+`<side>` 为 `left` 或 `right`。长度单位米，角度单位弧度。从夹爪有两种型号：**RS00**（当前型号，左右手各一个模型）和
+**EL05**（早期型号，左右通用一个模型），两者的 link 与 joint 命名相同。
 
 ## 坐标轴
 
@@ -24,15 +25,27 @@ URDF、Xacro、MJCF、USD 中均相同。
 
 | 模型 | URDF | 根 link | 说明 |
 | --- | --- | --- | --- |
-| 从爪 | `taccap_g1_slave.urdf` | `taccap_base_link` | 本体与转接件的贴合面 |
-| 带转接件的从爪 | `taccap_g1_slave_with_mount.urdf` | `taccap_mount_link` | 转接件贴法兰的面；`taccap_base_link` 在其 +Z 12 mm 处 |
+| RS00 从爪 | `taccap_g1_slave_rs00_<side>.urdf` | `taccap_base_link` | 本体与转接件的贴合面 |
+| 带转接件的 RS00 从爪 | `taccap_g1_slave_rs00_<side>_with_mount.urdf` | `taccap_mount_link` | 转接件贴法兰的面；`taccap_base_link` 在其 +Z 12 mm 处 |
+| EL05 从爪 | `taccap_g1_slave.urdf` | `taccap_base_link` | 本体与转接件的贴合面 |
+| 带转接件的 EL05 从爪 | `taccap_g1_slave_with_mount.urdf` | `taccap_mount_link` | 转接件贴法兰的面；`taccap_base_link` 在其 +Z 12 mm 处 |
 | 主爪 | `taccap_g1_master_<side>.urdf` | `<side>_base_link` | 外壳后表面中心 |
 
 转接件接口：Ø50 mm 分度圆上 4 × Ø6.5 mm 通孔（45° 分布）、Ø26 mm 中心孔、两侧各一个径向孔。
 
 `<side>_follower_link` 位于主爪后表面后方 11.5 mm（`xyz="0 0 -0.0115"`），与从爪
-`taccap_base_link` 等同：在该坐标系下主从 EEF、指尖、相机、铰链轴偏差小于 0.1 mm。
-遥操作时，该坐标系即裸从爪的机械臂法兰；带转接件时，法兰再沿 −Z 移 12 mm。
+`taccap_base_link` 等同。遥操作时，该坐标系即裸从爪的机械臂法兰；带转接件时，法兰再沿 −Z 移 12 mm。
+
+在该坐标系下，EL05 从爪的 EEF、指尖、相机、铰链轴与主爪偏差小于 0.1 mm。RS00 从爪更长，手指
+几何也不同，相对主爪的偏移（从爪 − 主爪，在 `<side>_follower_link` 中）为：
+
+| 点 | 偏移（mm） |
+| --- | --- |
+| EEF | (−1.725, 0, +8.336) |
+| 腕部相机 | (−1.80, 0, +8.35) |
+
+把主爪位姿映射到 RS00 从爪时需补偿这些偏移。`taccap_slave_rs00_description` 的
+`config/<side>/model.json` 在 `urdf_frames.master_correspondence` 中记录了它们。
 
 ## Link 与 joint
 
@@ -60,7 +73,8 @@ URDF、Xacro、MJCF、USD 中均相同。
 | `<side>_camera_link`、`<side>_camera_optical_link` | fixed | 腕部相机 |
 | `<side>_follower_link` | `<side>_follower_joint`（fixed） | 与从爪对应的坐标系 |
 
-手指绕 +X 转动，范围 0 至 0.5047 rad（28.92°），0 为闭合。主爪的左右与手指的左右不是一回事：
+手指绕 +X 转动，范围 0 至 0.5047 rad（28.92°），0 为闭合。RS00 的铰链位于
+`taccap_base_link` 的 (12.85, +19.925, 56.85) mm（左手指）和 (7.85, −19.925, 56.85) mm（右手指）。主爪的左右与手指的左右不是一回事：
 每个主爪都有左手指（+Y）和右手指（−Y）。
 
 ## 末端执行器
@@ -69,18 +83,21 @@ URDF、Xacro、MJCF、USD 中均相同。
 
 | 模型 | EEF 相对根（m） |
 | --- | --- |
-| 从爪 | `0.036575 0 0.2009217`（`taccap_base_link`）；相对 `taccap_mount_link` 为 `0.036575 0 0.2129217` |
+| RS00 从爪 | `0.03485 0 0.2092578`（`taccap_base_link`）；相对 `taccap_mount_link` 为 `0.03485 0 0.2212578` |
+| EL05 从爪 | `0.036575 0 0.2009217`（`taccap_base_link`）；相对 `taccap_mount_link` 为 `0.036575 0 0.2129217` |
 | 主爪 | `0.036575 0 0.1894217`（`<side>_base_link`）；相对 `<side>_follower_link` 为 `0.036575 0 0.2009217` |
 
 ## 腕部相机
 
 `*_camera_link` 与根坐标系轴向相同（+Z 为光轴）。`*_camera_optical_link` 与其同原点，
-`rpy="0 0 -pi/2"`（REP-103：+X 为图像右，+Y 为图像下）。
+`rpy="0 0 -pi/2"`（REP-103：+X 为图像右，+Y 为图像下）。所有型号的相机原点都是镜头光心，位于球面窗轴线上、窗环后方
+22.7 mm（镜头外表面后方 25.7 mm）。
 
 | 模型 | 父 link | xyz（m） |
 | --- | --- | --- |
-| 从爪 | `taccap_base_link` | `-0.02275 0 0.06125` |
-| 主爪 | `<side>_base_link` | `-0.02285 0 0.04975` |
+| RS00 从爪 | `taccap_base_link` | `-0.02465 0 0.06685` |
+| EL05 从爪 | `taccap_base_link` | `-0.02275 0 0.0585` |
+| 主爪 | `<side>_base_link` | `-0.02285 0 0.047` |
 
 逐台鱼眼内参存储在夹爪固件中，可通过 TacCap-Gripper SDK 读取。
 
@@ -109,7 +126,7 @@ SDK 常量。
 | 格式 | 来源 | 说明 |
 | --- | --- | --- |
 | URDF | 从爪：由 Xacro 生成；主爪：手工编辑 | 相对网格路径 |
-| Xacro | 从爪：由锁定的上游快照导入（`scripts/import_slave.py`）；主爪：生成 | 可加前缀的宏；`mesh_root` 默认 `package://` |
+| Xacro | 从爪：由哈希锁定的模型快照导入（`scripts/import_slave_rs00.py`、`scripts/import_slave.py`）；主爪：生成 | 可加前缀的宏；`mesh_root` 默认 `package://` |
 | MJCF | 生成 | 从爪沿用 robosuite 命名（执行器 `gripper`、`grip_site`、`ft_frame`）；主爪为 mocap 刚体，无自由度 |
 | USD | 生成 | 从爪：关节体（本体、手指、电机、相机、可选转接件），带 PhysX mimic 关节，**角度单位为度**；主爪：纯视觉，含开合动画 |
 

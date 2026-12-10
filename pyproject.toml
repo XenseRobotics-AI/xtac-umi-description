@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "xtac-umi-description"
 dynamic = ["version"]
-description = "URDF, Xacro, MJCF and USD descriptions of the XTac-UMI G1 master (handheld) and slave (arm-mounted) grippers"
+description = "URDF, Xacro, MJCF and USD descriptions of the XTac-UMI G1 master (handheld) and slave (arm-mounted, EL05 and RS00) grippers"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -37,20 +37,22 @@ SDK = "https://github.com/XenseRobotics-AI/taccap-gripper"
 [tool.setuptools.dynamic]
 version = { attr = "taccap_description.__version__" }
 
-# One import package. The two ROS packages under ros/ ship as data subpackages,
+# One import package. The ROS packages under ros/ ship as data subpackages,
 # so a pip install and a ROS install read the very same files.
 [tool.setuptools]
-packages = ["taccap_description", "taccap_description.share", "taccap_description.share.slave", "taccap_description.share.master"]
+packages = ["taccap_description", "taccap_description.share", "taccap_description.share.slave", "taccap_description.share.slave_rs00", "taccap_description.share.master"]
 include-package-data = false
 
 [tool.setuptools.package-dir]
 taccap_description = "python/taccap_description"
 "taccap_description.share" = "python/taccap_description/share"
 "taccap_description.share.slave" = "ros/taccap_slave_description"
+"taccap_description.share.slave_rs00" = "ros/taccap_slave_rs00_description"
 "taccap_description.share.master" = "ros/taccap_master_description"
 
 [tool.setuptools.package-data]
 "taccap_description.share.slave" = ["**/*.json", "**/*.urdf", "**/*.xacro", "**/*.STL", "**/*.stl", "**/*.xml", "**/*.usda", "**/*.usdc", "**/*.md", "**/*.txt", "**/*.png"]
+"taccap_description.share.slave_rs00" = ["**/*.json", "**/*.urdf", "**/*.xacro", "**/*.STL", "**/*.stl", "**/*.xml", "**/*.usda", "**/*.usdc", "**/*.md", "**/*.txt", "**/*.png"]
 "taccap_description.share.master" = ["**/*.json", "**/*.urdf", "**/*.xacro", "**/*.STL", "**/*.xml", "**/*.usda", "**/*.usdc", "**/*.md", "**/*.txt", "**/*.png"]
 
 # ROS metadata, launch and RViz files belong to the ament share, not the wheel.

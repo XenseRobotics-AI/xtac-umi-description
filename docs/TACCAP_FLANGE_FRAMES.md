@@ -8,7 +8,9 @@ and USD.
 
 The **master** is the handheld gripper (leader); the **slave** is the
 arm-mounted gripper (follower). `<side>` is `left` or `right`. Lengths are in
-metres, angles in radians.
+metres, angles in radians. The slave comes in two models: **RS00** (current,
+separate left and right models) and **EL05** (earlier, one model for both
+sides). Both use the same link and joint names.
 
 ## Axes
 
@@ -27,18 +29,33 @@ Z-out arm frame with `xyz="0 0 0" rpy="0 0 θ"`, θ being your clocking.
 
 | Model | URDF | Root | Notes |
 | --- | --- | --- | --- |
-| Slave | `taccap_g1_slave.urdf` | `taccap_base_link` | Mating face between body and adapter |
-| Slave with adapter | `taccap_g1_slave_with_mount.urdf` | `taccap_mount_link` | Adapter face on the arm flange; `taccap_base_link` is 12 mm along +Z |
+| Slave RS00 | `taccap_g1_slave_rs00_<side>.urdf` | `taccap_base_link` | Mating face between body and adapter |
+| Slave RS00 with adapter | `taccap_g1_slave_rs00_<side>_with_mount.urdf` | `taccap_mount_link` | Adapter face on the arm flange; `taccap_base_link` is 12 mm along +Z |
+| Slave EL05 | `taccap_g1_slave.urdf` | `taccap_base_link` | Mating face between body and adapter |
+| Slave EL05 with adapter | `taccap_g1_slave_with_mount.urdf` | `taccap_mount_link` | Adapter face on the arm flange; `taccap_base_link` is 12 mm along +Z |
 | Master | `taccap_g1_master_<side>.urdf` | `<side>_base_link` | Centre of the shell rear outer surface |
 
 Adapter interface: 4 × Ø6.5 mm through holes on a Ø50 mm PCD at 45°, Ø26 mm
 centre bore, one radial hole on each side.
 
 `<side>_follower_link` sits 11.5 mm behind the master rear surface
-(`xyz="0 0 -0.0115"`) and equals the slave `taccap_base_link`: in it the master
-and slave EEF, fingertips, camera and hinge axes agree within 0.1 mm. For
+(`xyz="0 0 -0.0115"`) and equals the slave `taccap_base_link`. For
 teleoperation, that frame is the arm flange of a bare slave; with the adapter,
 the flange is 12 mm further along −Z.
+
+In that frame the EL05 slave's EEF, fingertips, camera and hinge axes agree
+with the master within 0.1 mm. The RS00 slave is longer and has its own finger
+geometry. Its offsets from the master (slave − master, in
+`<side>_follower_link`) are:
+
+| Point | Offset (mm) |
+| --- | --- |
+| EEF | (−1.725, 0, +8.336) |
+| Wrist camera | (−1.80, 0, +8.35) |
+
+Compensate for these offsets when retargeting master poses to an RS00 slave.
+`config/<side>/model.json` in `taccap_slave_rs00_description` records them under
+`urdf_frames.master_correspondence`.
 
 ## Links and joints
 
@@ -66,7 +83,9 @@ Master:
 | `<side>_camera_link`, `<side>_camera_optical_link` | fixed | Wrist camera |
 | `<side>_follower_link` | `<side>_follower_joint` (fixed) | Slave-equivalent frame |
 
-Fingers hinge about +X, 0 to 0.5047 rad (28.92°), 0 = closed. Left/right master
+Fingers hinge about +X, 0 to 0.5047 rad (28.92°), 0 = closed. RS00 hinges sit
+at (12.85, +19.925, 56.85) mm (left finger) and (7.85, −19.925, 56.85) mm
+(right finger) from `taccap_base_link`. Left/right master
 is not left/right finger: each master has both a left (+Y) and a right (−Y)
 finger.
 
@@ -76,18 +95,22 @@ Centre of the closed fingertips' most distal face, same axes as the root.
 
 | Model | EEF from root (m) |
 | --- | --- |
-| Slave | `0.036575 0 0.2009217` (`taccap_base_link`); `0.036575 0 0.2129217` from `taccap_mount_link` |
+| Slave RS00 | `0.03485 0 0.2092578` (`taccap_base_link`); `0.03485 0 0.2212578` from `taccap_mount_link` |
+| Slave EL05 | `0.036575 0 0.2009217` (`taccap_base_link`); `0.036575 0 0.2129217` from `taccap_mount_link` |
 | Master | `0.036575 0 0.1894217` (`<side>_base_link`); `0.036575 0 0.2009217` from `<side>_follower_link` |
 
 ## Wrist camera
 
 `*_camera_link` has the root's axes (+Z is the optical axis). `*_camera_optical_link`
 shares its origin with `rpy="0 0 -pi/2"` (REP-103: +X image right, +Y image down).
+On every model the camera origin is the lens optical centre, on the dome-window axis 22.7 mm behind
+the window ring (25.7 mm behind the lens outer surface).
 
 | Model | Parent | xyz (m) |
 | --- | --- | --- |
-| Slave | `taccap_base_link` | `-0.02275 0 0.06125` |
-| Master | `<side>_base_link` | `-0.02285 0 0.04975` |
+| Slave RS00 | `taccap_base_link` | `-0.02465 0 0.06685` |
+| Slave EL05 | `taccap_base_link` | `-0.02275 0 0.0585` |
+| Master | `<side>_base_link` | `-0.02285 0 0.047` |
 
 Per-device fisheye intrinsics are in the gripper firmware, available through the
 TacCap-Gripper SDK.
@@ -120,7 +143,7 @@ no separate puck link. `scripts/_frames.py` derives the tracker frame and
 | Format | Source | Notes |
 | --- | --- | --- |
 | URDF | Slave: generated from the Xacro. Master: hand-edited | Relative mesh paths |
-| Xacro | Slave: imported from the locked upstream snapshot (`scripts/import_slave.py`). Master: generated | Prefixable macros; `mesh_root` defaults to `package://` |
+| Xacro | Slave: imported from the hash-locked model snapshots (`scripts/import_slave_rs00.py`, `scripts/import_slave.py`). Master: generated | Prefixable macros; `mesh_root` defaults to `package://` |
 | MJCF | Generated | Slave keeps robosuite names (actuator `gripper`, `grip_site`, `ft_frame`); master is mocap bodies, no DOFs |
 | USD | Generated | Slave: articulated (body, fingers, motor, camera, optional adapter) with a PhysX mimic joint, **angles in degrees**. Master: visual, with an open/close animation |
 

@@ -1,4 +1,6 @@
-"""Generate current TacCap URDF and MJCF variants from the slave Xacro.
+"""Generate the TacCap slave URDF and MJCF variants from the slave Xacros.
+
+Covers both slave packages (EL05 and the per-side RS00, see _slave_variants.py).
 
 This converter supports the mesh-only fixed/revolute TacCap model in this
 repository. It is not a general URDF importer. Generated files are checked in
@@ -7,13 +9,15 @@ so consumers need neither Xacro nor SciPy.
 
 import argparse
 import copy
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import xacro
 from scipy.spatial.transform import Rotation
 
-ASSETS = Path(__file__).resolve().parents[1] / "ros" / "taccap_slave_description"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _slave_variants import variants  # noqa: E402
 
 
 def mesh_name(filename):
@@ -32,8 +36,8 @@ def pose(origin):
     return result
 
 
-def make_mjcf(urdf):
-    model = ET.parse(ASSETS / "config" / "mujoco.xml").getroot()
+def make_mjcf(urdf, assets):
+    model = ET.parse(assets / "config" / "mujoco.xml").getroot()
     model.set("model", urdf.get("name"))
     patches = model.find("worldbody")
     model.remove(patches)
@@ -177,17 +181,15 @@ def make_mjcf(urdf):
 
 
 def generated_files(urdf_only=False):
-    for with_mount in (False, True):
-        suffix = "_with_mount" if with_mount else ""
+    for variant in variants():
         document = xacro.process_file(
-            str(ASSETS / "urdf" / "taccap_g1_slave.urdf.xacro"),
-            mappings={"with_mount": str(with_mount).lower(), "mesh_root": "../meshes"},
+            str(variant.assets / "urdf" / variant.xacro), mappings=variant.mappings
         )
         urdf = ET.fromstring(document.toxml())
-        urdf.set("name", f"taccap_g1_slave{suffix}")
+        urdf.set("name", variant.stem)
         outputs = [("urdf", "urdf", urdf)]
         if not urdf_only:
-            outputs.append(("mjcf", "xml", make_mjcf(copy.deepcopy(urdf))))
+            outputs.append(("mjcf", "xml", make_mjcf(copy.deepcopy(urdf), variant.assets)))
         for directory, extension, root in outputs:
             root.insert(
                 0,
@@ -197,7 +199,7 @@ def generated_files(urdf_only=False):
             )
             ET.indent(root, space="  ")
             yield (
-                ASSETS / directory / f"taccap_g1_slave{suffix}.{extension}",
+                variant.assets / directory / f"{variant.stem}.{extension}",
                 ET.tostring(root, encoding="unicode") + "\n",
             )
 
@@ -211,7 +213,21 @@ def main():
     )
     parser.add_argument("--urdf-only", action="store_true", help="Update URDF only, leaving MJCF untouched")
     args = parser.parse_args()
-    for path, content in generated_files(urdf_only=args.urdf_only):
+    outputs = list(generated_files(urdf_only=args.urdf_only))
+    expected = {path for path, _ in outputs}
+    packages = {v.assets for v in variants()}
+    stale = {
+        path
+        for assets in packages
+        for path in [*(assets / "urdf").glob("*.urdf"), *(assets / "mjcf").glob("taccap_g1_slave*.xml")]
+        if path not in expected and (path.suffix == ".urdf" or not args.urdf_only)
+    }
+    if stale:
+        if args.check:
+            raise SystemExit(f"Stale models: {sorted(stale)}")
+        for path in stale:
+            path.unlink()
+    for path, content in outputs:
         if args.check:
             if not path.is_file() or path.read_text() != content:
                 raise SystemExit(f"Regenerate stale model: {path}")

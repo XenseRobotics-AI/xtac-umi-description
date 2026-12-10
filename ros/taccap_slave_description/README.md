@@ -1,4 +1,4 @@
-# TacCap G1 slave
+# TacCap G1 slave (EL05)
 
 [中文](README-zh.md)
 
@@ -7,7 +7,8 @@ Arm-mounted gripper, bare or with the flange adapter. Model `slave-v2026.10.23`:
 module (18 g) are separate inertial links (`taccap_motor_link`,
 `taccap_camera_body_link`) with upstream centres of mass and full inertia
 tensors. ROS package `taccap_slave_description`; Python module
-`taccap_description.slave`.
+`taccap_description.slave`. For the RS00 slave see
+[`taccap_slave_rs00_description`](../taccap_slave_rs00_description/README.md).
 
 ![Without mount (left) and with mount (right), closed and open](preview.png)
 
@@ -45,6 +46,12 @@ ros2 launch taccap_slave_description display.launch.py with_mount:=true  # with 
 ```
 
 Fixed frame `taccap_base_link`; `prefix:=` namespaces links, joints and materials.
+
+RViz2 colours every visual of a link with that link's first material. The
+launch file therefore moves each additional per-material visual onto its own
+fixed child link, `<link>__visual<N>`. Only the displayed copy changes. When
+you include the macro in your own robot, apply the same split, for example
+with `one_visual_per_link()` from the launch file, to see the colours in RViz.
 
 ## MuJoCo
 

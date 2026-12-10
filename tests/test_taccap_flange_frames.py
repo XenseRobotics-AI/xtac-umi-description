@@ -151,9 +151,16 @@ def test_slave_geometry_inertias_and_eef_match_locked_upstream(with_mount, openi
     assert {l.get("name") for l in current.findall("link")} == names | ({"taccap_mount_link"} if with_mount else set())
     children = {j.find("child").get("link") for j in current.findall("joint")}
     assert {l.get("name") for l in current.findall("link")} - children == {"taccap_mount_link" if with_mount else "taccap_base_link"}
+    # The one local frame change: the camera point moves 2.75 mm along -Z to the
+    # RS00 camera datum (scripts/import_slave.py CAMERA_XYZ).
+    camera_shift = np.eye(4)
+    camera_shift[2, 3] = -.00275
     for name, pose in new_fk.items():
         before = "flange_link" if name == "taccap_mount_link" else name
-        np.testing.assert_allclose(pose, shift @ old_fk[before], atol=1e-12)
+        expected = shift @ old_fk[before]
+        if name in ("taccap_camera_link", "taccap_camera_optical_link"):
+            expected = expected @ camera_shift
+        np.testing.assert_allclose(pose, expected, atol=1e-12)
     old_visuals, new_visuals = visuals(original, old_fk), visuals(current, new_fk)
     assert old_visuals.keys() == new_visuals.keys()
     for mesh, pose in old_visuals.items():
@@ -284,18 +291,18 @@ def test_master_and_slave_correspond_in_the_follower_frame(opening):
 
 
 # (model, with_mount, prefix, window ring distance ahead of the camera origin):
-# the slave CAD-marked camera point is 19.95 mm behind the ring; masters follow it.
+# the camera point is 22.7 mm behind the ring (the RS00 datum), for the slave and masters.
 CAMERA_CASES = [
-    ("slave", False, "taccap", .01995),
-    ("slave", True, "taccap", .01995),
-    ("left", None, "left", .01995),
-    ("right", None, "right", .01995),
+    ("slave", False, "taccap", .0227),
+    ("slave", True, "taccap", .0227),
+    ("left", None, "left", .0227),
+    ("right", None, "right", .0227),
 ]
 
 
 @pytest.mark.parametrize("model,with_mount,prefix,ring", CAMERA_CASES)
 def test_camera_frames_sit_on_the_dome_window(model, with_mount, prefix, ring):
-    """Camera origin lies on the dome-window axis; the slave depth is the CAD-marked point."""
+    """Camera origin lies on the dome-window axis, 22.7 mm behind the window ring."""
     if model == "slave":
         root, base, side = ET.parse(get_urdf_path(with_mount=with_mount)).getroot(), SLAVE_ASSET_ROOT, ""
     else:
@@ -316,7 +323,7 @@ def test_camera_frames_sit_on_the_dome_window(model, with_mount, prefix, ring):
     np.testing.assert_allclose(optical[:3, 1] @ fk[f"{prefix}_eef_link"][:3, 0], 1, atol=1e-12)
     if model == "slave":
         base_frame = fk["taccap_base_link"]
-        np.testing.assert_allclose(np.linalg.inv(base_frame)[:3] @ np.append(camera[:3, 3], 1), [-.02275, 0, .06125], atol=1e-12)
+        np.testing.assert_allclose(np.linalg.inv(base_frame)[:3] @ np.append(camera[:3, 3], 1), [-.02275, 0, .0585], atol=1e-12)
     # Flat window ring (r 8.5-9.2 mm) lies `ring` ahead of the origin, on its axis.
     # Express in (axial, lateral, lateral) = (camera z, x, y).
     local = ((tri.reshape(-1, 3) - camera[:3, 3]) @ camera[:3, :3])[:, [2, 0, 1]]

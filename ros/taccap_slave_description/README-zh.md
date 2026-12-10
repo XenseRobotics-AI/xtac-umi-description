@@ -1,11 +1,12 @@
-# TacCap G1 从夹爪
+# TacCap G1 从夹爪（EL05）
 
 [English](README.md)
 
 装在机械臂上的夹爪，提供裸爪与带法兰转接件两种版本。模型版本 `slave-v2026.10.23`：裸爪
 0.750 kg，带转接件 0.785 kg。本体、电机（299 g）和相机模组（18 g）是各自独立的惯性 link
 （`taccap_motor_link`、`taccap_camera_body_link`），质心和完整惯量张量取自上游。
-ROS 包 `taccap_slave_description`；Python 模块 `taccap_description.slave`。
+ROS 包 `taccap_slave_description`；Python 模块 `taccap_description.slave`。RS00 从夹爪见
+[`taccap_slave_rs00_description`](../taccap_slave_rs00_description/README-zh.md)。
 
 ![不带转接件（左）与带转接件（右），闭合与张开](preview.png)
 
@@ -41,6 +42,10 @@ ros2 launch taccap_slave_description display.launch.py with_mount:=true  # 带�
 ```
 
 固定坐标系为 `taccap_base_link`；`prefix:=` 为 link、joint 和材质加前缀。
+
+RViz2 会用 link 第一个 visual 的材质给该 link 的所有 visual 上色，所以 launch 文件把其余按材质拆分的
+visual 各挂到一个 fixed 子 link `<link>__visual<N>` 上，只改显示用的副本。把宏放进自己的机器人后，
+若要在 RViz 中看到颜色，需做同样的拆分，例如使用 launch 文件里的 `one_visual_per_link()`。
 
 ## MuJoCo
 

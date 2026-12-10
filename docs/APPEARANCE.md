@@ -14,6 +14,7 @@ same colours.
 | `taccap_gel` | `0.055 0.055 0.055 1` | 0.00 | 0.85 | Slave tactile pad |
 | `taccap_lens` | `0.05 0.055 0.06 0.62` | 0.85 | 0.06 | Fisheye cover glass |
 | `taccap_light` | `0.92 0.94 0.96 0.85` | 0.00 | 0.55 | Slave status-LED window |
+| `taccap_al6061_t6_anodized` | `0.71 0.72 0.72 1` | 0.75 | 0.55 | RS00 slave adapter (bead-blasted, anodised AL6061-T6) |
 
 URDF `<color>` has no metallic or roughness; those two apply to USD.
 
@@ -27,7 +28,11 @@ Each fingertip cap also carries the XENSE silkscreen as its own visual,
 `<stem>_silkscreen.STL`, a thin black print just off the cap's outer face. It
 is geometry, not a texture, so it renders in every format.
 
-The parts are generated from two data files in
+For the EL05 slave the parts are generated from two data files in
 `ros/taccap_slave_description/config/`: `appearance.json` (the material of
 every mesh face) and `silkscreen.json` (the wordmark outline). Regenerate with
 `python scripts/generate_appearance_parts.py`.
+
+The RS00 model snapshot ships its visual meshes already split per material,
+silkscreen included; `scripts/import_slave_rs00.py` copies them unchanged and
+checks that every URDF material is in the table above.
