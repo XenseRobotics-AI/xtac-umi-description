@@ -1,4 +1,4 @@
-"""The imported STEP-derived geometry and measured physics remain traceable."""
+"""The imported CAD-derived geometry and measured physics remain traceable."""
 
 import hashlib
 import json
@@ -57,3 +57,12 @@ def test_six_part_model_mass_and_camera_com(with_mount):
     assert visuals and all(name.startswith("../meshes/body_link__") for name in visuals)
     assert base.find("collision/geometry/mesh").get("filename") == "../meshes/collision/body_link.stl"
     assert len(root.findall("joint[@name='taccap_mount_joint']")) == int(with_mount)
+
+
+@pytest.mark.parametrize("vendor", ["taccap_slave", "taccap_slave_rs00"])
+def test_vendored_urdfs_carry_no_authoring_comments(vendor):
+    """Snapshot URDFs ship model data only; authoring comments are stripped on import."""
+    urdfs = sorted((Path(__file__).resolve().parents[1] / "vendor" / vendor / "source" / "urdf").glob("*.urdf"))
+    assert urdfs
+    for path in urdfs:
+        assert "<!--" not in path.read_text(), path.name

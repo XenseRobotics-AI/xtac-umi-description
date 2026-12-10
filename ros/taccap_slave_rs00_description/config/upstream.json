@@ -72,12 +72,13 @@
     "meshes/right/right_link__silver.STL": "d1921baa0180e8594ce533c53087a4b019e54bf98d325696bc30b9bf926fb391",
     "meshes/right/right_link__yellow.STL": "329779965ef22e0c6472daf3063c40dbaac027bede588149c3193dcc3d86ff6b",
     "meshes/right/right_link_silkscreen.STL": "83f98acaf3229b35b6bc7c40de504472fd201d972706547f9ef2f9228752b8e9",
-    "urdf/taccap_g1_slave_left.urdf": "1d1ab2c62d5841f3d97be45a8b4d0e04fb087e52e4438809739a9ad90738d383",
-    "urdf/taccap_g1_slave_left_with_mount_.urdf": "184037345b1fee034311c40b39e52f911f1d1380bf46400f75c01cc1039933f3",
-    "urdf/taccap_g1_slave_right.urdf": "0ed7cbd2efd0abbdf0090b5702d2bbbf4406d2abcce737ec94f173d996ae65bd",
-    "urdf/taccap_g1_slave_right_with_mount_.urdf": "762480c7ff8a5124d8b11b49afecb30affd6d17902b63e1e4ad7ad864d6e7502"
+    "urdf/taccap_g1_slave_left.urdf": "5325b2a218c701f569c72049edf603058639bbf7d8a13238b39e175b9b57a920",
+    "urdf/taccap_g1_slave_left_with_mount_.urdf": "7e3b89bee622a29e1c460d92360b65d8d503b734e13c8e62b311c0c9603e4b87",
+    "urdf/taccap_g1_slave_right.urdf": "f62c5cac9d596e96a309e96f650e18eed8abb7d3be267805b53ef56fca949b84",
+    "urdf/taccap_g1_slave_right_with_mount_.urdf": "377a1cd9d264d00ee18ff7c525dde16a5ce15810159ddbbdfbf724e5bfeda2eb"
   },
   "local_patches": [
+    "Authoring comments removed from the snapshot URDFs; the model data is unchanged.",
     "Merge the left and right upstream URDF pairs into one prefixable Xacro macro selected by side; the adapter link/joint is optional (with_mount).",
     "Generate downstream URDF/MJCF/USD per side from that macro; keep meshes, masses, COMs, inertia, joint origins, axes, limits (RS00 3.6 Nm) and mimic."
   ],

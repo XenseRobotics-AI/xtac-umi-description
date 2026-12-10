@@ -1,7 +1,7 @@
 """Adapt the hash-locked EL05 slave model snapshot to this package.
 
-``vendor/taccap_slave/source`` is the released model, kept unmodified
-(``SNAPSHOT_PREFIXES``); ``vendor/taccap_slave/upstream.json`` locks the SHA-256
+``vendor/taccap_slave/source`` is the released model (``SNAPSHOT_PREFIXES``),
+with authoring comments removed; ``vendor/taccap_slave/upstream.json`` locks the SHA-256
 of every file. Only root names/attachment, motor effort, the camera point,
 Xacro parameterization and appearance differ locally; physical properties are copied
 verbatim. Each visual is replaced by its per-material parts (``<stem>__<material>.STL``,

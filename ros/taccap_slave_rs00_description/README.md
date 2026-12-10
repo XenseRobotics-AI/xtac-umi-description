@@ -3,16 +3,11 @@
 [中文](README-zh.md)
 
 Arm-mounted gripper with the RobStride RS00 finger motor, bare or with the flange
-adapter. Model `slave-v2026.12.05`. The left-arm and right-arm slaves are
-**separate models** (two CAD assemblies, mirror images in layout but not
-identical), so every entry point takes a side. Both weigh 0.930 kg bare and
-0.965 kg with the adapter. Body (199 g), motor (397 g), each finger (158 g) and
-the camera module (18 g) are separate inertial links (`taccap_motor_link`,
-`taccap_camera_body_link`) with centres of mass and full inertia tensors from
-the model release. ROS package `taccap_slave_rs00_description`; Python module
-`taccap_description.slave_rs00`. The RobStride EL05 slave is the separate
-package [`taccap_slave_description`](../taccap_slave_description/README.md);
-both share link and joint names, so either fits the same cell.
+adapter; model `slave-v2026.12.05`. The left-arm and right-arm slaves are
+**separate models**, so every entry point takes a side. ROS package
+`taccap_slave_rs00_description`; Python module `taccap_description.slave_rs00`.
+The EL05 slave is in [`taccap_slave_description`](../taccap_slave_description/README.md),
+with the same link and joint names.
 
 ![Left and right slave with the adapter, closed and open](preview.png)
 
@@ -56,11 +51,9 @@ ros2 launch taccap_slave_rs00_description display.launch.py side:=right with_mou
 `side:=` is required. Fixed frame `taccap_base_link`; `prefix:=` namespaces
 links, joints and materials.
 
-RViz2 colours every visual of a link with that link's first material. The
-launch file therefore moves each additional per-material visual onto its own
-fixed child link, `<link>__visual<N>`. Only the displayed copy changes. When
-you include the macro in your own robot, apply the same split, for example
-with `one_visual_per_link()` from the launch file, to see the colours in RViz.
+RViz2 colours all visuals of a link with its first material, so the launch
+file moves each extra visual onto a fixed child link `<link>__visual<N>` (display
+only). In your own robot, use the launch file's `one_visual_per_link()` likewise.
 
 ## MuJoCo
 
@@ -86,13 +79,13 @@ stage = Usd.Stage.Open(str(slave_rs00.get_usd_path(side="right", with_mount=True
 - `joints/root_fixed_joint` fixes it to the world. To mount it on a robot,
   replace that joint with your flange joint and remove its articulation-root API.
 
-## Validation status
+## Physical model
 
-Geometry, masses and inertia come from the RS00 CAD and the right slave's
-weighing; the left slave's mass properties are mirrored from the right.
-Opening range, joint velocity, damping and contact settings keep the v0.3.0
-values. RS00 hardware limits, contact response and camera calibration have not
-been measured yet.
+0.930 kg bare, 0.965 kg with the adapter. Body (199 g), motor (397 g), each
+finger (158 g) and the camera module (18 g) are separate inertial links with
+CAD centres of mass and full inertia tensors and weighed masses; the left
+slave's mass properties mirror the right's. Opening range, joint velocity,
+damping and contact settings match the EL05 slave.
 
 ## Regenerate
 

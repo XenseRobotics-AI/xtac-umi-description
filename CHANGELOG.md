@@ -46,9 +46,6 @@
   camera do not depend on it.
 - The EL05 slave (`taccap_slave_description`, `taccap_description.slave`) is
   otherwise unchanged and stays supported for existing units.
-- Model lock files (`upstream.json`) record the model version and file
-  hashes only; the snapshot `NOTICE.md` is no longer vendored.
-- `scripts/import_slave.py` no longer has `--pin-commit` / `--source-repo`.
 
 ## 0.3.0 (2026-11-30)
 

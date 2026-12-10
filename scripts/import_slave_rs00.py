@@ -1,7 +1,7 @@
 """Adapt the hash-locked RS00 slave snapshot to this package.
 
-``vendor/taccap_slave_rs00/source`` is the released model, kept unmodified
-(``SNAPSHOT_PREFIXES``); ``vendor/taccap_slave_rs00/upstream.json`` locks the
+``vendor/taccap_slave_rs00/source`` is the released model (``SNAPSHOT_PREFIXES``),
+with authoring comments removed; ``vendor/taccap_slave_rs00/upstream.json`` locks the
 SHA-256 of every file. The release ships one URDF pair per side, already split
 into per-material visual parts with the fingertip silkscreen, and already using
 this package's frame names. Locally the two sides are merged into one prefixable

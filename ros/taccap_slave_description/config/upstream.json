@@ -16,10 +16,11 @@
     "meshes/left_link.STL": "fb69f4d4de9a0cb423ccd14e447335692245555cc02e6f544a420a5dcbeaee69",
     "meshes/motor_link.STL": "75fd0e1efe9b64d89cf6c16c0d93811ed9dd5edf1b6506861573e0c95e688509",
     "meshes/right_link.STL": "82d58ff80a8d84da06d3a4be75a00c10d13b66f55ec211d486b1e74e66210e53",
-    "urdf/taccap_g1_slave.urdf": "3d56ee94a2939c172fcc0b88b503f4c37c9cede7b1886d92ba7dc098116104e0",
-    "urdf/taccap_g1_slave_with_mount.urdf": "fa0bf715fa52d3e1f09956dfa257b2db7ce38cfec62b29d6f13306f9f3712445"
+    "urdf/taccap_g1_slave.urdf": "e90e4999ed2ce70a232db3356f1f0e70d706ea1d168164216797f864327136d6",
+    "urdf/taccap_g1_slave_with_mount.urdf": "7b857223b77ce32774879169721b82685f0cc36a7ee11b6246f32dd9bf91e2ac"
   },
   "local_patches": [
+    "Authoring comments removed from the snapshot URDFs; the model data is unchanged.",
     "Retain downstream root frames: bare taccap_base_link; mounted taccap_mount_link. Remove upstream virtual flange_link from bare; rename mounted flange_link and flange_to_base_joint.",
     "Retain downstream finger motor effort 1.1 Nm (RobStride EL05).",
     "Generate prefixed Xacro and downstream URDF/MJCF/USD from the locked URDF snapshot; keep physical geometry, masses, COMs, inertia, joint origins, axes and mimic."

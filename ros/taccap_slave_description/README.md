@@ -47,11 +47,9 @@ ros2 launch taccap_slave_description display.launch.py with_mount:=true  # with 
 
 Fixed frame `taccap_base_link`; `prefix:=` namespaces links, joints and materials.
 
-RViz2 colours every visual of a link with that link's first material. The
-launch file therefore moves each additional per-material visual onto its own
-fixed child link, `<link>__visual<N>`. Only the displayed copy changes. When
-you include the macro in your own robot, apply the same split, for example
-with `one_visual_per_link()` from the launch file, to see the colours in RViz.
+RViz2 colours all visuals of a link with its first material, so the launch
+file moves each extra visual onto a fixed child link `<link>__visual<N>` (display
+only). In your own robot, use the launch file's `one_visual_per_link()` likewise.
 
 ## MuJoCo
 

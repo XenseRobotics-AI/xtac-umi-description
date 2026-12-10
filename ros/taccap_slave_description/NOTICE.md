@@ -3,8 +3,8 @@
 ## Current model (EL05)
 
 The URDF, six visual meshes, collision meshes and physical properties are the
-Xense TacCap G1 slave model release `slave-v2026.10.23` (RobStride EL05), kept
-unmodified in `vendor/taccap_slave/source/`.
+Xense TacCap G1 slave model release `slave-v2026.10.23` (RobStride EL05), kept in
+`vendor/taccap_slave/source/` with only authoring comments removed.
 [config/upstream.json](config/upstream.json) records the SHA-256 of every
 snapshot file. See [the update workflow](../../docs/UPSTREAM_SLAVE.md).
 

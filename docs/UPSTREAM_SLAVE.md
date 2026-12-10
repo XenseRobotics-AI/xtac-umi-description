@@ -2,8 +2,8 @@
 
 ## 来源与方法
 
-两种从夹爪的 URDF、网格和物理参数都来自 Xense 发布的 TacCap G1 从夹爪模型版本，以未修改的快照
-纳入本仓库，并按文件 SHA-256 锁定。版本变化见 [CHANGELOG](../CHANGELOG.md)。
+两种从夹爪的 URDF、网格和物理参数都来自 Xense 发布的 TacCap G1 从夹爪模型版本，以快照形式
+纳入本仓库（仅删除 URDF 中的编写注释），并按文件 SHA-256 锁定。版本变化见 [CHANGELOG](../CHANGELOG.md)。
 
 | 型号 | 快照 | 版本 | 适配脚本 | ROS 包 |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@
 采用 **vendoring（快照纳入本仓库）+ 文件哈希锁定 + 可复现的本地适配**：普通 clone 即包含全部
 运行资源；原始快照、本地适配和生成产物可分别审查。
 
-- `vendor/<snapshot>/source/`：模型的未修改子集，只包含 `urdf/`、`meshes/`、`LICENSES/`（由各脚本的
+- `vendor/<snapshot>/source/`：模型快照，只包含 `urdf/`、`meshes/`、`LICENSES/`（由各脚本的
   `SNAPSHOT_PREFIXES` 定义）。
 - `vendor/<snapshot>/upstream.json`：模型说明、版本，以及快照中每个文件的 SHA-256。
 - `config/upstream.json`（各 ROS 包内）：随 ROS/Python 包分发的锁文件副本。
@@ -46,8 +46,8 @@
 1. 从干净的工作区创建功能分支。
 2. 将新版本的 `urdf/`、`meshes/`、`LICENSES/` 放到临时目录，审查与现有快照的差异，确认质量、惯量、
    几何和坐标接口的变化。
-3. 用新内容整体替换对应的 `vendor/<snapshot>/source/`（包括移除已删除的旧文件），更新
-   `upstream.json` 的版本和文件哈希。原始资源不直接叠加本地修改。
+3. 用新内容整体替换对应的 `vendor/<snapshot>/source/`（包括移除已删除的旧文件），删除 URDF 中的
+   编写注释（`<!-- -->`），再更新 `upstream.json` 的版本和文件哈希。模型数据不直接叠加本地修改。
 4. 审查对应导入脚本的适配是否仍适用，运行下面的生成和验证命令，并在 `CHANGELOG.md` 记录变化。
 5. 将快照更新与适配/生成更新分别提交。
 

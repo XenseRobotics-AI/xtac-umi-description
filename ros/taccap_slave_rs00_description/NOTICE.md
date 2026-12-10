@@ -4,16 +4,14 @@
 
 The left and right URDFs, per-material visual meshes with the XENSE fingertip
 silkscreen, collision meshes and physical properties are the Xense TacCap G1
-slave model release `slave-v2026.12.05`, kept unmodified in
-`vendor/taccap_slave_rs00/source/`. [config/upstream.json](config/upstream.json)
+slave model release `slave-v2026.12.05`, kept in
+`vendor/taccap_slave_rs00/source/` with only authoring comments removed. [config/upstream.json](config/upstream.json)
 records the SHA-256 of every snapshot file. See
 [the update workflow](../../docs/UPSTREAM_SLAVE.md).
 
 The geometry of each side is derived from its own RS00 CAD assembly. The right
 slave's masses are weighed (930 g bare), with CAD centres of mass and inertia
-tensors; the left slave's are mirrored from the right. The palette, wordmark,
-model interface and simulation preview settings come from this repository's
-v0.3.0. The robosuite and XTac-UMI license texts remain in the snapshot;
+tensors; the left slave's are mirrored from the right. The robosuite and XTac-UMI license texts remain in the snapshot;
 `LICENSES/robosuite.txt` remains in this package.
 
 ## Local changes

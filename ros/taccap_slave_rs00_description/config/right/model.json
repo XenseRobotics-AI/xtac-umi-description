@@ -33,10 +33,10 @@
   "parameter_notes": {
     "joint_limits": "Opening limit 28.92 degrees (0.5047492196767601 rad). Both hinge axes +X in the base frame; the -Y taccap_right_finger_joint drives (positive opens) and taccap_left_finger_joint mimics with multiplier -1.",
     "masses": "Bare 0.930 kg: body 0.199, motor 0.397, left/right finger 0.158 each, camera body 0.018; Asm_link adapter 0.035 (0.965 kg with mount). Masses, COMs and full inertia tensors are copied from the locked model snapshot.",
-    "inertia_source": "Right slave: weighed part masses with CAD COMs and COM-centred tensors (not rescaled to the weighed mass); housing inertia is the CAD remainder. The camera body reuses the v0.3.0 properties.",
+    "inertia_source": "Right slave: weighed part masses with CAD COMs and COM-centred tensors (not rescaled to the weighed mass); housing inertia is the CAD remainder. The camera body uses the EL05 camera-module properties.",
     "effort": "3.6 Nm: continuous stall torque of the RS00 finger motor, per the TacCap-Gripper SDK force-position configuration. The same value is the MJCF actuator forcerange and the USD drive maxForce.",
-    "velocity": "1 rad/s URDF joint velocity limit (simulation); RS00 hardware limits await measurement.",
-    "contacts": "Opening range, damping, friction and contact settings keep the v0.3.0 values; RS00 contact response is not yet measured.",
+    "velocity": "1 rad/s URDF joint velocity limit (simulation value).",
+    "contacts": "Opening range, damping, friction and contact settings match the EL05 slave.",
     "collision_meshes": "Simplified collision meshes (about 15k faces with mount); camera collision uses the visual camera mesh."
   },
   "urdf_frames": {
@@ -112,7 +112,7 @@
           0.00835
         ]
       },
-      "note": "The masters still match the EL05 slave (v0.3.0) within 0.1 mm. In the follower frame the RS00 slave EEF and camera sit at these offsets from the master's; map teleoperation through each model's own taccap_eef_link / <side>_eef_link."
+      "note": "The masters match the EL05 slave within 0.1 mm. In the follower frame the RS00 slave EEF and camera sit at these offsets from the master's; map teleoperation through each model's own taccap_eef_link / <side>_eef_link."
     }
   },
   "model_revision": "slave-v2026.12.05 (RS00)",
