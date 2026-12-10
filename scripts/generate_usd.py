@@ -99,6 +99,23 @@ def generate_meshes(output, assets):
         stage.GetRootLayer().Save()
 
 
+def principal_inertia(tensor):
+    """Principal moments and right-handed axes of an inertia tensor.
+
+    A tensor whose products of inertia are numerical noise is taken as already
+    diagonal. Otherwise, for a nearly axisymmetric part such as the RS00 adapter,
+    the axes in its symmetry plane follow that noise, and LAPACK resolves them
+    differently on different CPUs.
+    """
+    off_diagonal = tensor - np.diag(np.diag(tensor))
+    if np.abs(off_diagonal).max() <= 1e-6 * np.abs(np.diag(tensor)).max():
+        return np.diag(tensor).copy(), np.eye(3)
+    diagonal, axes = np.linalg.eigh(tensor)
+    if np.linalg.det(axes) < 0:
+        axes[:, 0] *= -1
+    return diagonal, axes
+
+
 def generate_model(output, variant, specs):
     with_mount = variant.with_mount
     urdf = ET.parse(variant.assets / "urdf" / f"{variant.stem}.urdf").getroot()
@@ -150,9 +167,7 @@ def generate_model(output, variant, specs):
                 ]
             )
             tensor = frame[:3, :3] @ tensor @ frame[:3, :3].T
-            diagonal, axes = np.linalg.eigh(tensor)
-            if np.linalg.det(axes) < 0:
-                axes[:, 0] *= -1
+            diagonal, axes = principal_inertia(tensor)
             mass.CreateDiagonalInertiaAttr(Gf.Vec3f(*diagonal))
             mass.CreatePrincipalAxesAttr(quat(axes))
         for kind in ("visual", "collision"):

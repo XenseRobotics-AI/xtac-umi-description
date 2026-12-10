@@ -523,7 +523,7 @@ def Xform "TacCap"
         point3f physics:centerOfMass = (2.241813e-9, 2.21e-12, 0.004897881)
         float3 physics:diagonalInertia = (0.0000080441505, 0.0000080441505, 0.000015269941)
         float physics:mass = 0.035
-        quatf physics:principalAxes = (0.9435246, 3.028613e-8, -2.4862105e-8, 0.3313025)
+        quatf physics:principalAxes = (1, 0, 0, 0)
         matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
         uniform token[] xformOpOrder = ["xformOp:transform"]
 

@@ -29,6 +29,10 @@
   material to all its visuals. `display.launch.py` in all three packages now
   moves each extra visual onto a fixed child link `<link>__visual<N>`. The
   shipped models are unchanged.
+- USD principal inertia axes no longer depend on the CPU. Products of inertia
+  that are numerical noise are treated as zero, so the near-axisymmetric
+  adapters (`taccap_mount_link`) get identity principal axes. Their moments are
+  unchanged.
 
 ### Changed
 

@@ -133,7 +133,7 @@
       "usd/meshes/right_link__yellow.usdc": "48225eed7422bea6bcc1e4b73455a3bcbb37b466863f7e6ba0b34beca5496bdf",
       "usd/meshes/right_link_silkscreen.usdc": "56260e3ce5cfbed61a8572140b068cbf3bafc1bacd67bab3ead839a9c2a8335a",
       "usd/taccap_g1_slave.usda": "e8cb1a1d2e960926b1f86d4a7e012f91951708b6d9ed9920659b45e67b189a45",
-      "usd/taccap_g1_slave_with_mount.usda": "8bd0f210ca8b6ec73cc8db1da45205e655c758da10fd0fae7fceab164e5d3b11"
+      "usd/taccap_g1_slave_with_mount.usda": "43eb9aaf1042f40de6030e891a072819b1916c89939b09a5cf6a710c638377d8"
     }
   },
   "urdf_frames": {
