@@ -7,13 +7,33 @@ Xacro entry point instead: its mesh_root defaults to package://taccap_slave_rs00
 """
 
 import os
+import xml.etree.ElementTree as ET
 
+import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
+
+
+def one_visual_per_link(urdf):
+    """Move every visual after a link's first onto its own fixed child link.
+
+    RViz2's RobotModel colours all visuals of a link with the first visual's
+    material, so the per-material mesh parts would show in a single colour.
+    Only this display copy is changed; the shipped models are not.
+    """
+    root = ET.fromstring(urdf)
+    for link in list(root.findall("link")):
+        for index, visual in enumerate(link.findall("visual")[1:], start=1):
+            link.remove(visual)
+            name = f"{link.get('name')}__visual{index}"
+            ET.SubElement(root, "link", name=name).append(visual)
+            joint = ET.SubElement(root, "joint", name=f"{name}_joint", type="fixed")
+            ET.SubElement(joint, "parent", link=link.get("name"))
+            ET.SubElement(joint, "child", link=name)
+    return ET.tostring(root, encoding="unicode")
 
 
 def launch_setup(context):
@@ -25,11 +45,12 @@ def launch_setup(context):
     prefix = LaunchConfiguration("prefix").perform(context)
     use_sim_time = LaunchConfiguration("use_sim_time")
 
-    command = ["xacro ", xacro_file, " side:=", side, " with_mount:=", with_mount]
+    mappings = {"side": side, "with_mount": with_mount}
     if prefix:
-        command += [" prefix:=", prefix]
-
-    robot_description = ParameterValue(Command(command), value_type=str)
+        mappings["prefix"] = prefix
+    robot_description = one_visual_per_link(
+        xacro.process_file(xacro_file, mappings=mappings).toxml()
+    )
 
     return [
         Node(

@@ -39,6 +39,10 @@ ros2 launch taccap_master_description display.launch.py side:=right
 
 固定坐标系为 `<side>_base_link`；`prefix:=` 为 link、joint 和材质加前缀。
 
+RViz2 会用 link 第一个 visual 的材质给该 link 的所有 visual 上色，所以 launch 文件把其余按材质拆分的
+visual 各挂到一个 fixed 子 link `<link>__visual<N>` 上，只改显示用的副本。把宏放进自己的机器人后，
+若要在 RViz 中看到颜色，需做同样的拆分，例如使用 launch 文件里的 `one_visual_per_link()`。
+
 ## MuJoCo 预览
 
 ```bash

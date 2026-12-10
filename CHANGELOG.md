@@ -23,6 +23,13 @@
     [frames](docs/TACCAP_FLANGE_FRAMES.md)).
   - Material `taccap_al6061_t6_anodized` for the RS00 adapter.
 
+### Fixed
+
+- RViz showed each link in a single colour, because RViz2 applies a link's first
+  material to all its visuals. `display.launch.py` in all three packages now
+  moves each extra visual onto a fixed child link `<link>__visual<N>`. The
+  shipped models are unchanged.
+
 ### Changed
 
 - Wrist camera optical centre aligned across all models to the RS00 camera

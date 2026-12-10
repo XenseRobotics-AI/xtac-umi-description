@@ -139,3 +139,47 @@ def test_rs00_launch_requires_a_side():
     assert [c.value for c in declared["side"]["choices"].elts] == ["left", "right"]
     text = path.read_text()
     assert "side:=" in text and '"taccap_slave_rs00_description"' in text
+
+
+def _launch_helper(path):
+    """Source of one_visual_per_link() in a launch file, and the function itself."""
+    tree = ast.parse(path.read_text())
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "one_visual_per_link")
+    namespace = {"ET": ET}
+    exec(compile(ast.Module([node], []), str(path), "exec"), namespace)
+    return ast.unparse(node), namespace["one_visual_per_link"]
+
+
+DISPLAY_MODELS = [
+    SLAVE_ROOT / "urdf" / "taccap_g1_slave_with_mount.urdf",
+    MASTER_ROOT / "urdf" / "taccap_g1_master_left.urdf",
+    *(RS00_ROOT / "urdf" / f"taccap_g1_slave_rs00_{side}_with_mount.urdf" for side in ("left", "right")),
+]
+
+
+def test_launch_files_share_the_rviz_visual_split():
+    assert len({_launch_helper(path)[0] for path in LAUNCH_FILES}) == 1
+
+
+@pytest.mark.parametrize("path", DISPLAY_MODELS, ids=lambda p: p.stem)
+def test_rviz_visual_split_keeps_every_visual_one_per_link(path):
+    """RViz2 colours a link's visuals with its first material; the launch gives each its own link."""
+    split = _launch_helper(LAUNCH_FILES[0])[1]
+    before = ET.parse(path).getroot()
+    after = ET.fromstring(split(ET.tostring(before, encoding="unicode")))
+    assert all(len(link.findall("visual")) <= 1 for link in after.findall("link"))
+    canon = lambda root: sorted(ET.tostring(v) for v in root.iter("visual"))
+    assert canon(after) == canon(before)
+    # Original links and joints are untouched; each added link hangs, unoffset, on its owner.
+    names = {link.get("name") for link in before.findall("link")}
+    assert names <= {link.get("name") for link in after.findall("link")}
+    for joint in after.findall("joint"):
+        child = joint.find("child").get("link")
+        if child in names:
+            continue
+        owner = joint.find("parent").get("link")
+        assert joint.get("type") == "fixed" and joint.find("origin") is None
+        assert child.startswith(owner + "__visual") and owner in names
+    assert len(after.findall("link")) - len(names) == sum(
+        max(len(link.findall("visual")) - 1, 0) for link in before.findall("link")
+    )
