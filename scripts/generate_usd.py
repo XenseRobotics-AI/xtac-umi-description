@@ -8,9 +8,11 @@ only a PhysX runtime can execute that constraint.
 """
 
 import argparse
+import difflib
 import math
 import shutil
 import struct
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -350,11 +352,15 @@ def build(assets, package, check):
         for source in sorted(output.rglob("*.usd*")):
             target = assets / "usd" / source.relative_to(output)
             if check:
-                if (
-                    not target.is_file()
-                    or Sdf.Layer.FindOrOpen(str(source)).ExportToString()
-                    != Sdf.Layer.FindOrOpen(str(target)).ExportToString()
-                ):
+                if not target.is_file():
+                    raise SystemExit(f"Missing USD layer: {target}")
+                fresh = Sdf.Layer.FindOrOpen(str(source)).ExportToString()
+                shipped = Sdf.Layer.FindOrOpen(str(target)).ExportToString()
+                if fresh != shipped:
+                    diff = difflib.unified_diff(
+                        shipped.splitlines(), fresh.splitlines(), "shipped", "regenerated", n=1, lineterm=""
+                    )
+                    print("\n".join(list(diff)[:40]), file=sys.stderr)
                     raise SystemExit(f"Regenerate stale USD: {target}")
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
