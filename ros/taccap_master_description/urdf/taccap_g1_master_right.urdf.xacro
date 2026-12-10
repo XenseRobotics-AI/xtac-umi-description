@@ -171,7 +171,7 @@
     </joint>
     <link name="${prefix}right_camera_link" />
     <joint name="${prefix}right_camera_joint" type="fixed">
-      <origin xyz="-0.02285 0 0.04975" rpy="0 0 0" />
+      <origin xyz="-0.02285 0 0.047" rpy="0 0 0" />
       <parent link="${prefix}right_base_link" />
       <child link="${prefix}right_camera_link" />
     </joint>

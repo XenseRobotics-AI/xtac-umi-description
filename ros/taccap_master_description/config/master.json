@@ -83,7 +83,7 @@
     },
     "mesh_conversion": "Binary .usdc converted from each side's source STL without changing vertices; both entry points share one mesh layer set",
     "shipped_layers_sha256": {
-      "usd/left.usda": "6f8349e37c05c69998251ba61b3bf11ef046df18eb54ff0476319855b80aafef",
+      "usd/left.usda": "60909e4d4441771ed3d094056af4dd96be1262e5991fe7dc377f06afd673bbd4",
       "usd/left_open_close.usda": "210dd25382792505ec8c1f6a3cf418379d70a6a6024fff6c3d053e4f3c762781",
       "usd/meshes/left/base_link.usdc": "8a134b3a5905e2cf04fc6f22a83fe9162cbb49808fc4f521555bab5cb8f961a2",
       "usd/meshes/left/base_link__black.usdc": "c2520f88041bb502b58bd5d63fc6a598eed8dab259b687756bdd12697ccb3e75",
@@ -125,7 +125,7 @@
       "usd/meshes/right/link2_silkscreen.usdc": "060a0c98a6e04006d1685a7ba35182e6310cee50f7a87484f475ee55af7d99c2",
       "usd/meshes/right/link3.usdc": "46cddba308df7daaaafff2ef7c585d164a2bbafef879b3afcb6695b30cc4a3ff",
       "usd/meshes/right/link4.usdc": "dd38453a2368f73a4851d248ab688b077530f5d0ade50e933b4f39d24dcb26ca",
-      "usd/right.usda": "bad50241cac4d0f49c8849706e26bc256af15d01779f2ce62165bc2181347bfd",
+      "usd/right.usda": "b3bd330e8e8c04d49e3553278543cb3a5cec61ecd703e1f05d088733bdd4c700",
       "usd/right_open_close.usda": "25f667c0b523b212cde08dc71799b28445d9eddbf348e7dc6870ce26401fa6f9"
     }
   },
@@ -197,26 +197,26 @@
       ]
     },
     "flange_axes": "+Z along the tool axis (native body +X), +Y toward the left finger (native +Y), +X native -Z; same convention as the slave flange",
-    "eef_pose_policy": "Centre of the closed fingertips' most distal face, shared with the slave",
+    "eef_pose_policy": "Centre of the closed fingertips' most distal face, shared with the EL05 slave; the RS00 slave EEF is offset by [-0.001725, 0, 0.008336] m in <side>_follower_link",
     "camera": {
       "links": [
         "camera_link",
         "camera_optical_link"
       ],
-      "source": "On the shell dome-window axis, at the same point as the slave camera (19.95 mm behind the window ring)",
-      "camera_link_origin": "On the window axis, 19.95 mm behind the flat ring (matches the slave CAD point within 0.1 mm in the shared mount frame)",
+      "source": "On the shell dome-window axis, at the same point as the EL05 slave camera (22.7 mm behind the window ring, the RS00 camera datum); the RS00 slave camera is offset by [-0.0018, 0, 0.00835] m in <side>_follower_link",
+      "camera_link_origin": "Lens optical centre on the window axis, 22.7 mm behind the flat ring (matches the EL05 slave camera point within 0.1 mm in the shared mount frame)",
       "axes": "camera_link shares the base/flange and EEF axes (+Z optical axis = tool axis, +Y left finger, +X toward the off-axis fingers); optical link rpy [0, 0, -pi/2] (REP-103: +Z optical axis, +X image right, +Y image down toward the fingers)",
       "intrinsics": "Per-device fisheye intrinsics are stored in the gripper firmware (TacCap-Gripper SDK)",
       "flange_to_camera_xyz_m": {
         "left": [
           -0.02285,
           0.0,
-          0.04975
+          0.047
         ],
         "right": [
           -0.02285,
           0.0,
-          0.04975
+          0.047
         ]
       },
       "flange_to_camera_rpy_rad": [
@@ -225,6 +225,6 @@
         0.0
       ]
     },
-    "root_definition": "Shell rear outer surface centre, on the tool axis. The massless <side>_follower_link at [0, 0, -0.0115] matches the slave taccap_base_link (slave mounting face); the arm flange is that frame (standalone slave) or a further [0, 0, -0.012] (slave with Asm_link)"
+    "root_definition": "Shell rear outer surface centre, on the tool axis. The massless <side>_follower_link at [0, 0, -0.0115] matches the taccap_base_link of both slave models (EL05 and RS00; slave mounting face); the arm flange is that frame (standalone slave) or a further [0, 0, -0.012] (slave with Asm_link)"
   }
 }

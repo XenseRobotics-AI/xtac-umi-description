@@ -24,7 +24,7 @@
     "effort": "1.1 Nm: maximum output torque of the finger motor (RobStride EL05), which the hardware limits to 1.1 Nm for continuous stall. The same value is the MJCF actuator forcerange and the USD drive maxForce.",
     "velocity": "1 rad/s URDF joint velocity limit (simulation).",
     "collision_meshes": "Simplified upstream collision meshes; camera collision uses the visual camera mesh.",
-    "physical_provenance": "Upstream measured integer masses with SW COM-centred moments; inertia is not rescaled to weighed mass. Corrected camera COM retained; measurement finger angle 0.05774812915895569 rad differs from q=0."
+    "physical_provenance": "Measured integer masses with CAD COM-centred moments; inertia is not rescaled to weighed mass. Corrected camera COM retained; measurement finger angle 0.05774812915895569 rad differs from q=0."
   },
   "mesh_sha256": {
     "body_link.STL": "4f2545d5680998302febe1b1ee19e4e88a9596421e2a74711ab7ef098e8ce9c0",
@@ -132,8 +132,8 @@
       "usd/meshes/right_link__silver.usdc": "44c2173cde22fc028a7a109c8f2c6a699185203dd82e8be92f68d6728d3ca1c9",
       "usd/meshes/right_link__yellow.usdc": "48225eed7422bea6bcc1e4b73455a3bcbb37b466863f7e6ba0b34beca5496bdf",
       "usd/meshes/right_link_silkscreen.usdc": "56260e3ce5cfbed61a8572140b068cbf3bafc1bacd67bab3ead839a9c2a8335a",
-      "usd/taccap_g1_slave.usda": "09edfc814190b806af0205f8915a98c21e314db909743757e402ec552fa83c75",
-      "usd/taccap_g1_slave_with_mount.usda": "5b10adf0daa415f6fa81977c12501469aeb873726c478886cec71ca707f32653"
+      "usd/taccap_g1_slave.usda": "e8cb1a1d2e960926b1f86d4a7e012f91951708b6d9ed9920659b45e67b189a45",
+      "usd/taccap_g1_slave_with_mount.usda": "8bd0f210ca8b6ec73cc8db1da45205e655c758da10fd0fae7fceab164e5d3b11"
     }
   },
   "urdf_frames": {
@@ -155,7 +155,7 @@
         -1.5707963267948966,
         0.0
       ],
-      "note": "Native placement for body_link.STL, motor_link.STL and camera_link.STL; flange_link.STL uses rotation only. Finger meshes use the upstream closed-pose correction; see vendor/taccap_slave/source/provenance/finger_reference.json."
+      "note": "Native placement for body_link.STL, motor_link.STL and camera_link.STL; flange_link.STL uses rotation only. Finger meshes use the closed-pose correction described in finger_frames."
     },
     "base_to_eef_xyz_m": [
       0.036575,
@@ -193,14 +193,14 @@
         "taccap_camera_link",
         "taccap_camera_optical_link"
       ],
-      "source": "Wrist camera point on the dome-window axis, from the taccap_base_link origin: dX -22.75 mm, dY 0, dZ 61.25 mm; 19.95 mm behind the window ring",
-      "camera_link_origin": "Camera point on the window axis",
+      "source": "Wrist camera point on the dome-window axis, 22.7 mm behind the window ring (the RS00 camera datum); from the taccap_base_link origin: dX -22.75 mm, dY 0, dZ 58.50 mm. The model snapshot marks a point 2.75 mm further forward (dZ 61.25 mm)",
+      "camera_link_origin": "Lens optical centre on the window axis",
       "axes": "camera_link shares the base/flange and EEF axes (+Z optical axis = tool axis, +Y left finger, +X toward the off-axis fingers); optical link rpy [0, 0, -pi/2] (REP-103: +Z optical axis, +X image right, +Y image down toward the fingers)",
       "intrinsics": "Per-device fisheye intrinsics are stored in the gripper firmware (TacCap-Gripper SDK)",
       "base_to_camera_xyz_m": [
         -0.02275,
         0.0,
-        0.06125
+        0.0585
       ],
       "base_to_camera_rpy_rad": [
         0.0,

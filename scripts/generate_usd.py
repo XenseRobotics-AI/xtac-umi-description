@@ -1,4 +1,6 @@
-"""Generate fixed-base TacCap USD assets from the checked-in URDFs.
+"""Generate fixed-base TacCap slave USD assets from the checked-in URDFs.
+
+Covers both slave packages (EL05 and the per-side RS00, see _slave_variants.py).
 
 Scoped to this mesh-only model. Run generate_models.py first. OpenUSD can
 author the documented PhysX mimic schema without installing Isaac Sim;
@@ -16,12 +18,11 @@ from pathlib import Path
 import numpy as np
 from _appearance import define_materials, urdf_material
 from _metadata import hash_tree, mesh_hashes, update_config
+from _slave_variants import configs
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, Vt
 from scipy.spatial.transform import Rotation
 
-ASSETS = Path(__file__).resolve().parents[1] / "ros" / "taccap_slave_description"
 ROOT = "/TacCap"
-MODEL = "taccap_g1_slave"
 # Rigid body that carries massless EEF and camera reference frames.
 BASE = "taccap_base_link"
 
@@ -57,9 +58,9 @@ def new_stage(path):
     return stage
 
 
-def generate_meshes(output):
+def generate_meshes(output, assets):
     (output / "meshes").mkdir(parents=True)
-    for source in sorted(p for p in (ASSETS / "meshes").rglob("*") if p.suffix.lower() == ".stl"):
+    for source in sorted(p for p in (assets / "meshes").rglob("*") if p.suffix.lower() == ".stl"):
         data = source.read_bytes()
         count = struct.unpack_from("<I", data, 80)[0]
         if len(data) != 84 + count * 50:
@@ -73,7 +74,7 @@ def generate_meshes(output):
             count=count,
         )
         points = triangles["vertices"].reshape(-1, 3).copy()
-        target = output / "meshes" / source.relative_to(ASSETS / "meshes").with_suffix(".usdc")
+        target = output / "meshes" / source.relative_to(assets / "meshes").with_suffix(".usdc")
         target.parent.mkdir(parents=True, exist_ok=True)
         stage = new_stage(target)
         mesh = UsdGeom.Mesh.Define(stage, ROOT + "/Mesh")
@@ -96,10 +97,10 @@ def generate_meshes(output):
         stage.GetRootLayer().Save()
 
 
-def generate_model(output, with_mount):
-    suffix = "_with_mount" if with_mount else ""
-    urdf = ET.parse(ASSETS / "urdf" / f"{MODEL}{suffix}.urdf").getroot()
-    simulation = ET.parse(ASSETS / "config" / "mujoco.xml").getroot()
+def generate_model(output, variant, specs):
+    with_mount = variant.with_mount
+    urdf = ET.parse(variant.assets / "urdf" / f"{variant.stem}.urdf").getroot()
+    simulation = ET.parse(variant.assets / "config" / "mujoco.xml").getroot()
     links = {link.get("name"): link for link in urdf.findall("link")}
     parents = {
         joint.find("child").get("link"): joint for joint in urdf.findall("joint")
@@ -120,8 +121,8 @@ def generate_model(output, with_mount):
         else f"{ROOT}/{BASE}/{name}"
         for name, link in links.items()
     }
-    stage = new_stage(output / f"{MODEL}{suffix}.usda")
-    materials = define_materials(stage, ROOT)
+    stage = new_stage(output / f"{variant.stem}.usda")
+    materials = define_materials(stage, ROOT, specs)
     colors = {
         mat.get("name"): vector(mat.find("color").get("rgba"))[:3]
         for mat in urdf.findall("material")
@@ -263,10 +264,10 @@ def generate_model(output, with_mount):
     stage.GetRootLayer().Save()
 
 
-def usd_metadata():
-    """Mirror this generator's conversion settings into the package config file."""
-    simulation = ET.parse(ASSETS / "config" / "mujoco.xml").getroot()
-    urdf = ET.parse(ASSETS / "urdf" / f"{MODEL}.urdf").getroot()
+def usd_metadata(config):
+    """Mirror this generator's conversion settings into the model's config file."""
+    simulation = ET.parse(config.assets / "config" / "mujoco.xml").getroot()
+    urdf = ET.parse(config.assets / "urdf" / f"{config.bare.stem}.urdf").getroot()
     driven = urdf.find("joint[@name='taccap_right_finger_joint']")
     follower = urdf.find("joint[@name='taccap_left_finger_joint']").find("mimic")
     position = simulation.find("actuator/position[@joint='taccap_right_finger_joint']")
@@ -274,8 +275,8 @@ def usd_metadata():
     return {
         "generator": "scripts/generate_usd.py",
         "entry_points": [
-            f"usd/{MODEL}.usda",
-            f"usd/{MODEL}_with_mount.usda",
+            f"usd/{config.bare.stem}.usda",
+            f"usd/{config.mounted.stem}.usda",
         ],
         "default_prim": ROOT,
         "up_axis": "Z",
@@ -304,8 +305,20 @@ def usd_metadata():
             "max_force_nm": float(limit.get("effort")),
             "status": "MuJoCo position gains converted per-radian to per-degree",
         },
-        "mesh_layers": "usd/meshes/**/*.usdc",
-        "shipped_layers_sha256": hash_tree(ASSETS, "usd"),
+        "mesh_layers": f"usd/meshes/{config.mesh_dir + '/' if config.mesh_dir else ''}**/*.usdc",
+        "shipped_layers_sha256": shipped_layers(config),
+    }
+
+
+def shipped_layers(config):
+    """The model's own entry layers and mesh layers (a package may hold several models)."""
+    layers = hash_tree(config.assets, "usd")
+    if not config.mesh_dir:
+        return layers
+    own = (f"usd/{config.bare.stem}.usda", f"usd/{config.mounted.stem}.usda")
+    return {
+        path: digest for path, digest in layers.items()
+        if path in own or path.startswith(f"usd/meshes/{config.mesh_dir}/")
     }
 
 
@@ -313,21 +326,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    packages = {}
+    for config in configs():
+        packages.setdefault(config.assets, []).append(config)
+    for assets, package in packages.items():
+        build(assets, package, args.check)
+
+
+def build(assets, package, check):
     with tempfile.TemporaryDirectory(prefix="taccap-usd-build-") as temporary:
         output = Path(temporary)
-        generate_meshes(output)
-        for mounted in (False, True):
-            generate_model(output, mounted)
-        expected = {ASSETS / "usd" / p.relative_to(output) for p in output.rglob("*.usd*")}
-        stale = set((ASSETS / "usd").rglob("*.usd*")) - expected
-        if args.check and stale:
+        generate_meshes(output, assets)
+        for config in package:
+            for variant in (config.bare, config.mounted):
+                generate_model(output, variant, config.materials)
+        expected = {assets / "usd" / p.relative_to(output) for p in output.rglob("*.usd*")}
+        stale = set((assets / "usd").rglob("*.usd*")) - expected
+        if check and stale:
             raise SystemExit(f"Stale USD layers: {sorted(stale)}")
-        if not args.check:
+        if not check:
             for path in stale:
                 path.unlink()
         for source in sorted(output.rglob("*.usd*")):
-            target = ASSETS / "usd" / source.relative_to(output)
-            if args.check:
+            target = assets / "usd" / source.relative_to(output)
+            if check:
                 if (
                     not target.is_file()
                     or Sdf.Layer.FindOrOpen(str(source)).ExportToString()
@@ -337,15 +359,12 @@ def main():
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target)
-            print(target.relative_to(ASSETS))
+            print(target.relative_to(assets))
     # Hash the shipped layers and meshes, so this runs after the copy above.
-    config = update_config(
-        ASSETS / "config" / "model.json", "usd", usd_metadata(), args.check
-    )
-    update_config(
-        config, "mesh_sha256", mesh_hashes(ASSETS / "meshes"), args.check
-    )
-    print(config.relative_to(ASSETS))
+    for config in package:
+        path = update_config(config.path, "usd", usd_metadata(config), check)
+        update_config(path, "mesh_sha256", mesh_hashes(assets / "meshes" / config.mesh_dir), check)
+        print(path.relative_to(assets))
 
 
 if __name__ == "__main__":

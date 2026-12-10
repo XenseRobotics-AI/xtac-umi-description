@@ -13,6 +13,7 @@
 | `taccap_gel` | `0.055 0.055 0.055 1` | 0.00 | 0.85 | 从爪触觉胶面 |
 | `taccap_lens` | `0.05 0.055 0.06 0.62` | 0.85 | 0.06 | 鱼眼保护玻璃 |
 | `taccap_light` | `0.92 0.94 0.96 0.85` | 0.00 | 0.55 | 从爪指示灯窗口 |
+| `taccap_al6061_t6_anodized` | `0.71 0.72 0.72 1` | 0.75 | 0.55 | RS00 从爪转接件（喷砂阳极氧化 AL6061-T6） |
 
 URDF 的 `<color>` 没有 metallic 和 roughness，这两项只用于 USD。
 
@@ -24,6 +25,9 @@ URDF 的 `<color>` 没有 metallic 和 roughness，这两项只用于 USD。
 每个指尖帽另有一个 XENSE 丝印 visual：`<stem>_silkscreen.STL`，是贴在指尖帽外侧面上的一层
 黑色薄片。它是几何体而不是贴图，所以所有格式都能显示。
 
-零件由 `ros/taccap_slave_description/config/` 下的两个数据文件生成：`appearance.json`
+EL05 从爪的零件由 `ros/taccap_slave_description/config/` 下的两个数据文件生成：`appearance.json`
 （每个网格面的材质）和 `silkscreen.json`（字标轮廓）。重新生成：
 `python scripts/generate_appearance_parts.py`。
+
+RS00 模型快照自带按材质拆好的 visual 网格（含丝印）；`scripts/import_slave_rs00.py` 原样复制，并检查
+URDF 中的每种材质都在上表中。

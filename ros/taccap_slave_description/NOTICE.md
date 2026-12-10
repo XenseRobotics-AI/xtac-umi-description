@@ -1,32 +1,26 @@
 # TacCap G1 slave: source and notices
 
-## Current model
+## Current model (EL05)
 
-The URDF, six visual meshes, collision meshes and physical properties are
-imported from [XenseRobotics-AI/xense-description](https://github.com/XenseRobotics-AI/xense-description),
-path `assets/grippers/xense/taccap/slave-v2026.10.23`.
-[config/upstream.json](config/upstream.json) records the version, verified
-commit and SHA-256 of every imported upstream file. All imported files match
-upstream commit `b67736ce4d3bce785bedbb49f4c14011d38a7159` byte for byte.
+The URDF, six visual meshes, collision meshes and physical properties are the
+Xense TacCap G1 slave model release `slave-v2026.10.23` (RobStride EL05), kept
+unmodified in `vendor/taccap_slave/source/`.
+[config/upstream.json](config/upstream.json) records the SHA-256 of every
+snapshot file. See [the update workflow](../../docs/UPSTREAM_SLAVE.md).
 
-The unmodified imported files, including the upstream notice and license
-texts, are retained in `vendor/taccap_slave/source/` in this repository.
-See [the update workflow](../../docs/UPSTREAM_SLAVE.md).
-
-The new meshes derive from the Xense 2026.10.15 TacCap STEP;
-model version 2026.10.23 includes the corrected camera COM. Upstream retains
-separate CAD/screenshot attribution and records redistribution permission for
-those inputs as unconfirmed. This import preserves those statements; the
-repository MIT license does not replace them. Inherited robosuite and
-XTac-UMI license texts remain in the snapshot; `LICENSES/robosuite.txt` remains
-in this package.
+The meshes derive from the Xense 2026.10.15 TacCap CAD; model version
+2026.10.23 includes the corrected camera COM. The robosuite and XTac-UMI
+license texts remain in the snapshot; `LICENSES/robosuite.txt` remains in this
+package. The RS00 slave is the separate package `taccap_slave_rs00_description`.
 
 ## Local changes
 
 - Preserve downstream root frames: bare `taccap_base_link`, mounted
-  `taccap_mount_link`; remove the upstream bare virtual flange and rename the
+  `taccap_mount_link`; remove the snapshot's bare virtual flange and rename the
   mounted flange/joint. Mounted base offset remains +12 mm along Z.
-- Retain 1.1 Nm EL05 effort instead of upstream 4 Nm.
+- Retain 1.1 Nm EL05 effort instead of the snapshot's 4 Nm.
+- Move the camera point (a placeholder on the camera PCB) 2.75 mm along −Z to the RS00 camera datum (22.7 mm
+  behind the window ring).
 - Generate prefixable Xacro; preserve mesh bytes, masses, COMs, full inertia
   tensors, local geometry transforms, hinge axes, limits and mimic.
 - Visuals use per-material parts cut from the imported meshes, coloured like

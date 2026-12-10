@@ -29,12 +29,19 @@ MATERIALS = {
     "taccap_light": dict(rgba=(0.92, 0.94, 0.96, 0.85), metallic=0.00, roughness=0.55),
 }
 
+# The RS00 slave adds its flange adapter finish: bead-blasted, anodised
+# AL6061-T6 (natural silver). PBR values are visual approximations.
+RS00_MATERIALS = {
+    "taccap_al6061_t6_anodized": dict(rgba=(0.71, 0.72, 0.72, 1.0), metallic=0.75, roughness=0.55),
+    **MATERIALS,
+}
+
 PARTITION = Path(__file__).resolve().parents[1] / "ros/taccap_slave_description/config/appearance.json"
 
 # URDF material name -> appearance material. The gripper URDFs use the appearance
 # names directly; the aliases are kept so older firmware-facing names still map.
 URDF_MATERIAL_OF = {
-    **{name: name for name in MATERIALS},
+    **{name: name for name in RS00_MATERIALS},
     "taccap_base_mat": "taccap_silver",
     "taccap_left_mat": "taccap_yellow",
     "taccap_right_mat": "taccap_yellow",
@@ -65,11 +72,11 @@ def urdf_material(name):
     raise KeyError(f"No appearance material for URDF material {name!r}")
 
 
-def define_materials(stage, root):
-    """Author one ``UsdPreviewSurface`` per entry of :data:`MATERIALS`."""
+def define_materials(stage, root, specs=MATERIALS):
+    """Author one ``UsdPreviewSurface`` per entry of ``specs``."""
     UsdGeom.Scope.Define(stage, root + "/Looks")
     materials = {}
-    for name, spec in MATERIALS.items():
+    for name, spec in specs.items():
         material = UsdShade.Material.Define(stage, f"{root}/Looks/{name}")
         shader = UsdShade.Shader.Define(stage, f"{root}/Looks/{name}/Shader")
         shader.CreateIdAttr("UsdPreviewSurface")

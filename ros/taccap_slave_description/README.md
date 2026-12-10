@@ -1,4 +1,4 @@
-# TacCap G1 slave
+# TacCap G1 slave (EL05)
 
 [中文](README-zh.md)
 
@@ -7,7 +7,8 @@ Arm-mounted gripper, bare or with the flange adapter. Model `slave-v2026.10.23`:
 module (18 g) are separate inertial links (`taccap_motor_link`,
 `taccap_camera_body_link`) with upstream centres of mass and full inertia
 tensors. ROS package `taccap_slave_description`; Python module
-`taccap_description.slave`.
+`taccap_description.slave`. For the RS00 slave see
+[`taccap_slave_rs00_description`](../taccap_slave_rs00_description/README.md).
 
 ![Without mount (left) and with mount (right), closed and open](preview.png)
 

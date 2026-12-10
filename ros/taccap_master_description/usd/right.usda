@@ -359,7 +359,7 @@ def Xform "Master"
         def Xform "right_camera_link"
         {
             quatf xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (-0.02285, 0, 0.04975)
+            double3 xformOp:translate = (-0.02285, 0, 0.047)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
             def Xform "right_camera_optical_link"

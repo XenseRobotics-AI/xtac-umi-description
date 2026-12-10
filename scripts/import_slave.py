@@ -1,8 +1,9 @@
-"""Adapt the hash-locked upstream slave URDF snapshot to this package.
+"""Adapt the hash-locked EL05 slave model snapshot to this package.
 
-The source snapshot is an immutable subset of the upstream asset directory
-(``SNAPSHOT_PREFIXES``). Only root names/attachment, motor effort, Xacro
-parameterization and appearance differ locally; physical properties are copied
+``vendor/taccap_slave/source`` is the released model, kept unmodified
+(``SNAPSHOT_PREFIXES``); ``vendor/taccap_slave/upstream.json`` locks the SHA-256
+of every file. Only root names/attachment, motor effort, the camera point,
+Xacro parameterization and appearance differ locally; physical properties are copied
 verbatim. Each visual is replaced by its per-material parts (``<stem>__<material>.STL``,
 see ``generate_appearance_parts.py``) and fingertip silkscreen, coloured with the
 materials of ``_appearance.py``.
@@ -12,7 +13,6 @@ import argparse
 import copy
 import hashlib
 import json
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -27,8 +27,9 @@ SOURCE = VENDOR / "source"
 ASSETS = ROOT / "ros/taccap_slave_description"
 PARTITION = ASSETS / "config/appearance.json"
 XACRO = "http://www.ros.org/wiki/xacro"
-# Upstream authoring records, screenshots and generator configs stay upstream.
-SNAPSHOT_PREFIXES = ("LICENSES/", "NOTICE.md", "meshes/", "urdf/")
+# Only the shipped model is vendored; authoring records are not part of the release.
+SNAPSHOT_PREFIXES = ("LICENSES/", "meshes/", "urdf/")
+CAMERA_XYZ = "-0.02275 0 0.0585"
 ET.register_namespace("xacro", XACRO)
 
 
@@ -52,6 +53,10 @@ def adapted_urdf(with_mount):
         root.remove(root.find("joint[@name='flange_to_base_joint']"))
     for limit in root.findall("joint[@type='revolute']/limit"):
         limit.set("effort", "1.1")
+    # Camera point: the lens optical centre (the RS00 datum), on the window axis
+    # 22.7 mm behind the window ring (25.7 mm behind the lens outer surface). The
+    # snapshot's point, 2.75 mm further forward, was a placeholder on the PCB.
+    root.find("joint[@name='taccap_camera_joint']/origin").set("xyz", CAMERA_XYZ)
     return root
 
 
@@ -121,43 +126,15 @@ def macro_text():
     return ET.tostring(root, encoding="unicode") + "\n"
 
 
-def pin_commit(lock, repository, revision):
-    """Only attribute this snapshot to a commit containing identical bytes."""
-    prefix = f"{lock['path']}/"
-    commit = subprocess.check_output(
-        ["git", "-C", str(repository), "rev-parse", f"{revision}^{{commit}}"], text=True
-    ).strip()
-    listing = subprocess.check_output(
-        ["git", "-C", str(repository), "ls-tree", "-r", "--name-only", commit, "--", lock["path"]], text=True
-    ).splitlines()
-    listing = {p for p in listing if p[len(prefix):].startswith(SNAPSHOT_PREFIXES)}
-    expected = {prefix + p for p in lock["files_sha256"]}
-    if listing != expected:
-        raise SystemExit("Commit file set differs from the locked snapshot")
-    for relative, digest in lock["files_sha256"].items():
-        data = subprocess.check_output(
-            ["git", "-C", str(repository), "show", f"{commit}:{lock['path']}/{relative}"]
-        )
-        if hashlib.sha256(data).hexdigest() != digest:
-            raise SystemExit(f"Commit differs from snapshot: {relative}")
-    lock["revision"] = commit
-    lock["verification"] = "Every source file matches the pinned commit byte for byte."
-    (VENDOR / "upstream.json").write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--pin-commit", help="Verify and record a subsequently published upstream commit")
-    parser.add_argument("--source-repo", type=Path, help="Read-only local Git repository used to verify --pin-commit")
     args = parser.parse_args()
     lock = json.loads((VENDOR / "upstream.json").read_text())
     if source_hashes() != lock["files_sha256"]:
-        raise SystemExit("Upstream snapshot differs from its lock; review the source update first")
-    if args.pin_commit:
-        if args.check or not args.source_repo:
-            parser.error("--pin-commit requires --source-repo and cannot be used with --check")
-        pin_commit(lock, args.source_repo, args.pin_commit)
+        raise SystemExit("Model snapshot differs from its lock; review the snapshot update first")
+    if not all(p.startswith(SNAPSHOT_PREFIXES) for p in lock["files_sha256"]):
+        raise SystemExit("Model snapshot contains files outside SNAPSHOT_PREFIXES")
     outputs = {
         ASSETS / "urdf/taccap_g1_slave_macro.xacro": macro_text().encode(),
         ASSETS / "config/upstream.json": (VENDOR / "upstream.json").read_bytes(),

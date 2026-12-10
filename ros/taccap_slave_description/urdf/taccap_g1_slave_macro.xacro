@@ -284,7 +284,7 @@
     <joint name="${prefix}taccap_camera_joint" type="fixed">
       <parent link="${prefix}taccap_base_link" />
       <child link="${prefix}taccap_camera_link" />
-      <origin rpy="0 0 0" xyz="-0.02275 0 0.06125" />
+      <origin rpy="0 0 0" xyz="-0.02275 0 0.0585" />
     </joint>
     <joint name="${prefix}taccap_camera_optical_joint" type="fixed">
       <parent link="${prefix}taccap_camera_link" />

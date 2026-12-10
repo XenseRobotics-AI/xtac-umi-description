@@ -93,7 +93,7 @@
           <site name="ee_z" pos="0 0 0.1" size="0.005 0.1" rgba="0 0 1 0" type="cylinder" group="1" />
           <site name="grip_site_cylinder" size="0.005 0.1" rgba="0 1 0 0.3" type="cylinder" group="1" />
         </body>
-        <body name="taccap_camera_link" pos="-0.02275 0 0.06125" quat="1 0 0 0">
+        <body name="taccap_camera_link" pos="-0.02275 0 0.0585" quat="1 0 0 0">
           <body name="taccap_camera_optical_link" pos="0 0 0" quat="0.7071067811865476 0 0 -0.7071067811865475" />
         </body>
         <body name="taccap_motor_link" pos="0 0 0" quat="1 0 0 0">

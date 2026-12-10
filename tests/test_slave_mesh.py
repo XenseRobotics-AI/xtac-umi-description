@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -26,7 +25,9 @@ def test_snapshot_and_shipped_meshes_match_upstream_lock():
         for p in (VENDOR / "source").rglob("*") if p.is_file()
     }
     assert actual == lock["files_sha256"]
-    assert lock["path"].endswith("/slave-v2026.10.23")
+    assert lock["version"] == "slave-v2026.10.23"
+    # Public package: the lock names the model release only, not where it is authored.
+    assert not {"repository", "path", "revision"} & set(lock)
     for relative, digest in actual.items():
         if relative.startswith("meshes/"):
             assert hashlib.sha256((ASSET_ROOT / relative).read_bytes()).hexdigest() == digest
@@ -56,55 +57,3 @@ def test_six_part_model_mass_and_camera_com(with_mount):
     assert visuals and all(name.startswith("../meshes/body_link__") for name in visuals)
     assert base.find("collision/geometry/mesh").get("filename") == "../meshes/collision/body_link.stl"
     assert len(root.findall("joint[@name='taccap_mount_joint']")) == int(with_mount)
-
-
-def test_commit_pin_accepts_exact_snapshot_and_rejects_changed_or_missing_files(tmp_path):
-    """Exercise real Git commits in scratch repos, without changing either live repo."""
-    upstream = tmp_path / "upstream"
-    upstream.mkdir()
-    git = ["git", "-C", str(upstream), "-c", "init.defaultBranch=fixture",
-           "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
-           "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
-    subprocess.run(git + ["init", "-q"], check=True)
-    lock = json.loads((VENDOR / "upstream.json").read_text())
-    source = upstream / lock["path"]
-    shutil.copytree(VENDOR / "source", source)
-
-    def commit():
-        subprocess.run(git + ["add", "."], check=True)
-        subprocess.run(git + ["commit", "-qm", "fixture"], check=True)
-        return subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
-
-    # Upstream files outside the vendored subset do not affect attribution.
-    (source / "provenance").mkdir()
-    (source / "provenance/record.md").write_text("upstream only\n")
-    revision = commit()
-    sandbox = tmp_path / "downstream"
-    shutil.copytree(VENDOR, sandbox / "vendor/taccap_slave")
-    (sandbox / "scripts").mkdir()
-    importer = sandbox / "scripts/import_slave.py"
-    for script in ("import_slave.py", "_appearance.py", "generate_appearance_parts.py", "_silkscreen.py"):
-        shutil.copyfile(REPOSITORY / "scripts" / script, sandbox / "scripts" / script)
-    # The importer colours the visuals from the appearance data.
-    config = sandbox / "ros/taccap_slave_description/config"
-    config.mkdir(parents=True)
-    for data in ("appearance.json", "silkscreen.json"):
-        shutil.copyfile(ASSET_ROOT / "config" / data, config / data)
-
-    def pin(sha):
-        return subprocess.run([sys.executable, str(importer), "--source-repo",
-                               str(upstream), "--pin-commit", sha], capture_output=True, text=True)
-
-    assert pin(revision).returncode == 0
-    pinned = sandbox / "vendor/taccap_slave/upstream.json"
-    accepted = pinned.read_bytes()
-    assert json.loads(accepted)["revision"] == revision
-    assert (sandbox / "ros/taccap_slave_description/config/upstream.json").read_bytes() == accepted
-    (source / "NOTICE.md").write_text("changed source\n")
-    rejected = pin(commit())
-    assert rejected.returncode != 0 and "differs from snapshot" in rejected.stderr
-    assert pinned.read_bytes() == accepted
-    (source / "NOTICE.md").unlink()
-    rejected = pin(commit())
-    assert rejected.returncode != 0 and "file set differs" in rejected.stderr
-    assert pinned.read_bytes() == accepted
