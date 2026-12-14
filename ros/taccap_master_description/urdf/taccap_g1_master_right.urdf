@@ -181,18 +181,19 @@
     <parent link="right_base_link" />
     <child link="right_eef_link" />
   </joint>
-  <!-- Wrist camera: on the dome-window axis, 22.7 mm behind the window ring (same point as the
-       slave camera). Same axes as the flange: +Z optical axis, +Y left finger. -->
+  <!-- Wrist camera mount datum: on the dome-window axis, 22.7 mm behind the window ring (same
+       point as the slave camera). Same axes as the flange: +Z optical axis, +Y left finger. -->
   <link name="right_camera_link" />
   <joint name="right_camera_joint" type="fixed">
     <origin xyz="-0.02285 0 0.047" rpy="0 0 0" />
     <parent link="right_base_link" />
     <child link="right_camera_link" />
   </joint>
-  <!-- Optical frame (REP-103): +Z optical axis, +X image right, +Y image down toward the fingers. -->
+  <!-- Optical frame (REP-103): on the outer apex of the camera window, 25.7 mm ahead of
+       camera_link along the optical axis; +Z optical axis, +X image right, +Y image down. -->
   <link name="right_camera_optical_link" />
   <joint name="right_camera_optical_joint" type="fixed">
-    <origin xyz="0 0 0" rpy="0 0 -1.5707963267948966" />
+    <origin xyz="0 0 0.0257" rpy="0 0 -1.5707963267948966" />
     <parent link="right_camera_link" />
     <child link="right_camera_optical_link" />
   </joint>

@@ -132,8 +132,8 @@
       "usd/meshes/right_link__silver.usdc": "44c2173cde22fc028a7a109c8f2c6a699185203dd82e8be92f68d6728d3ca1c9",
       "usd/meshes/right_link__yellow.usdc": "48225eed7422bea6bcc1e4b73455a3bcbb37b466863f7e6ba0b34beca5496bdf",
       "usd/meshes/right_link_silkscreen.usdc": "56260e3ce5cfbed61a8572140b068cbf3bafc1bacd67bab3ead839a9c2a8335a",
-      "usd/taccap_g1_slave.usda": "e8cb1a1d2e960926b1f86d4a7e012f91951708b6d9ed9920659b45e67b189a45",
-      "usd/taccap_g1_slave_with_mount.usda": "43eb9aaf1042f40de6030e891a072819b1916c89939b09a5cf6a710c638377d8"
+      "usd/taccap_g1_slave.usda": "53a3031cfd877a2b216399bc1cf5f7f2d0fd6ebf6ee092b330454267f3760b5a",
+      "usd/taccap_g1_slave_with_mount.usda": "a7a1a777da2f55a0e8407b2e5668b0dc98e04274680153e6d44bb8fc986969f5"
     }
   },
   "urdf_frames": {
@@ -193,8 +193,8 @@
         "taccap_camera_link",
         "taccap_camera_optical_link"
       ],
-      "source": "Wrist camera point on the dome-window axis, 22.7 mm behind the window ring (the RS00 camera datum); from the taccap_base_link origin: dX -22.75 mm, dY 0, dZ 58.50 mm. The model snapshot marks a point 2.75 mm further forward (dZ 61.25 mm)",
-      "camera_link_origin": "Lens optical centre on the window axis",
+      "source": "camera_link on the dome-window axis, 22.7 mm behind the window ring (the RS00 camera datum); from the taccap_base_link origin: dX -22.75 mm, dY 0, dZ 58.50 mm. The model snapshot marks a point 2.75 mm further forward (dZ 61.25 mm)",
+      "camera_link_origin": "Camera mount datum on the window axis, 22.7 mm behind the window ring",
       "axes": "camera_link shares the base/flange and EEF axes (+Z optical axis = tool axis, +Y left finger, +X toward the off-axis fingers); optical link rpy [0, 0, -pi/2] (REP-103: +Z optical axis, +X image right, +Y image down toward the fingers)",
       "intrinsics": "Per-device fisheye intrinsics are stored in the gripper firmware (TacCap-Gripper SDK)",
       "base_to_camera_xyz_m": [
@@ -206,6 +206,12 @@
         0.0,
         0.0,
         0.0
+      ],
+      "optical_link_origin": "camera_optical_link is the camera viewpoint: the outer apex of the lens window, xyz [0, 0, 0.0257] from camera_link (rpy [0, 0, -pi/2]). Use it for camera extrinsics and simulated cameras.",
+      "base_to_optical_xyz_m": [
+        -0.02275,
+        0.0,
+        0.0842
       ]
     },
     "master_correspondence": "Master <side>_follower_link == taccap_base_link: EEF, fingertips, camera and hinge axis lines agree within 0.1 mm"

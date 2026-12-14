@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.1 (2026-12-14)
+
+### Fixed
+
+- `*_camera_optical_link` is now the camera viewpoint, the outer apex of the
+  lens window, which matches real fisheye images. In 0.4.0 it shared the origin
+  of `*_camera_link`, 25.7 mm behind the window apex. It now sits
+  `xyz="0 0 0.0257"` from `*_camera_link` on every model: RS00 and EL05
+  slaves, bare and with the adapter, and both masters. Its rotation is
+  unchanged.
+
+  | Model | `camera_optical_link` from the root (m), 0.4.0 → 0.4.1 |
+  | --- | --- |
+  | RS00 slave (`taccap_base_link`) | `[-0.02465, 0, 0.06685]` → `[-0.02465, 0, 0.09255]` |
+  | EL05 slave (`taccap_base_link`) | `[-0.02275, 0, 0.0585]` → `[-0.02275, 0, 0.0842]` |
+  | Master (`<side>_base_link`) | `[-0.02285, 0, 0.047]` → `[-0.02285, 0, 0.0727]` |
+
+  Use `*_camera_optical_link` for camera extrinsics and simulated cameras. A
+  renderer that added its own viewpoint offset on top of the old frame should
+  set it to 0. `*_camera_link`, the flange, EEF, inertia and all other frames
+  are unchanged, as are the RS00–master offsets.
+
 ## 0.4.0 (2026-12-10)
 
 ### Added
@@ -36,14 +58,13 @@
 
 ### Changed
 
-- Wrist camera optical centre aligned across all models to the RS00 camera
-  datum: on the dome-window axis, 22.7 mm behind the window ring (25.7 mm behind the lens
-  outer surface). `taccap_camera_link` on the EL05 slave moves from
+- Wrist camera mount datum (`*_camera_link`) aligned across all models to the
+  RS00 datum: on the dome-window axis, 22.7 mm behind the window ring.
+  `taccap_camera_link` on the EL05 slave moves from
   `[-0.02275, 0, 0.06125]` to `[-0.02275, 0, 0.0585]` m, and
   `<side>_camera_link` on the masters from `[-0.02285, 0, 0.04975]` to
-  `[-0.02285, 0, 0.047]` m: 2.75 mm along −Z, axes unchanged. The old
-  point was a placeholder on the camera PCB; extrinsics calibrated on the real
-  camera do not depend on it.
+  `[-0.02285, 0, 0.047]` m: 2.75 mm along −Z, axes unchanged. (Superseded for
+  the optical frame by 0.4.1.)
 - The EL05 slave (`taccap_slave_description`, `taccap_description.slave`) is
   otherwise unchanged and stays supported for existing units.
 

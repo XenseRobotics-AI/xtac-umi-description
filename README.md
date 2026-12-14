@@ -93,6 +93,8 @@ files use relative mesh paths and open directly in URDF viewers.
   mirrors it.
 - The EEF is the centre of the closed fingertips. With the adapter,
   `taccap_mount_link` sits 12 mm below `taccap_base_link`.
+- `*_camera_optical_link` is the wrist camera viewpoint, on the outer apex of
+  the lens window; use it for camera extrinsics and simulated cameras.
 - The master's `<side>_follower_link` equals the slave's `taccap_base_link`.
   `<side>_tracker_link` reproduces TacCap-Gripper's built-in tracker → EE
   extrinsic exactly.

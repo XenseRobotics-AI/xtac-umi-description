@@ -101,16 +101,22 @@ Centre of the closed fingertips' most distal face, same axes as the root.
 
 ## Wrist camera
 
-`*_camera_link` has the root's axes (+Z is the optical axis). `*_camera_optical_link`
-shares its origin with `rpy="0 0 -pi/2"` (REP-103: +X image right, +Y image down).
-On every model the camera origin is the lens optical centre, on the dome-window axis 22.7 mm behind
-the window ring (25.7 mm behind the lens outer surface).
+Both frames lie on the dome-window axis and share the root's axes (+Z is the
+optical axis):
 
-| Model | Parent | xyz (m) |
-| --- | --- | --- |
-| Slave RS00 | `taccap_base_link` | `-0.02465 0 0.06685` |
-| Slave EL05 | `taccap_base_link` | `-0.02275 0 0.0585` |
-| Master | `<side>_base_link` | `-0.02285 0 0.047` |
+- `*_camera_optical_link` is the **camera viewpoint**: the outer apex of the
+  lens window, which matches real fisheye images. Its rotation is
+  `rpy="0 0 -pi/2"` (REP-103: +X image right, +Y image down). Use this frame for
+  camera extrinsics and for simulated cameras.
+- `*_camera_link` is the camera mount datum, 25.7 mm behind the viewpoint
+  (22.7 mm behind the window ring). `*_camera_optical_link` is
+  `xyz="0 0 0.0257"` from it.
+
+| Model | Parent | `camera_link` xyz (m) | `camera_optical_link` xyz (m) |
+| --- | --- | --- | --- |
+| Slave RS00 | `taccap_base_link` | `-0.02465 0 0.06685` | `-0.02465 0 0.09255` |
+| Slave EL05 | `taccap_base_link` | `-0.02275 0 0.0585` | `-0.02275 0 0.0842` |
+| Master | `<side>_base_link` | `-0.02285 0 0.047` | `-0.02285 0 0.0727` |
 
 Per-device fisheye intrinsics are in the gripper firmware, available through the
 TacCap-Gripper SDK.

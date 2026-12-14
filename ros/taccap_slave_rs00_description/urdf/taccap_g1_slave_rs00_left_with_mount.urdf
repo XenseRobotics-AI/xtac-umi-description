@@ -301,7 +301,7 @@
   <joint name="taccap_camera_optical_joint" type="fixed">
     <parent link="taccap_camera_link" />
     <child link="taccap_camera_optical_link" />
-    <origin rpy="0 0 -1.5707963267948966" xyz="0 0 0" />
+    <origin rpy="0 0 -1.5707963267948966" xyz="0 0 0.0257" />
   </joint>
   <joint name="taccap_motor_joint" type="fixed">
     <parent link="taccap_base_link" />

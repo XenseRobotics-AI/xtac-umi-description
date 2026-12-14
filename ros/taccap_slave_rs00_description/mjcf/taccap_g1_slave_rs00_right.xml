@@ -90,7 +90,7 @@
         <site name="grip_site_cylinder" size="0.005 0.1" rgba="0 1 0 0.3" type="cylinder" group="1" />
       </body>
       <body name="taccap_camera_link" pos="-0.02465 1.27887695539e-10 0.0668499999989" quat="1 0 0 0">
-        <body name="taccap_camera_optical_link" pos="0 0 0" quat="0.7071067811865476 0 0 -0.7071067811865475" />
+        <body name="taccap_camera_optical_link" pos="0 0 0.0257" quat="0.7071067811865476 0 0 -0.7071067811865475" />
       </body>
       <body name="taccap_motor_link" pos="0 0 0" quat="1 0 0 0">
         <inertial pos="0.0396633102418 -0.00035541400221 0.0337086719993" mass="0.397" fullinertia="0.000167757845604 0.000210651211318 0.000245417 4.755795299e-06 4.31233356e-07 -1.874565987e-06" />

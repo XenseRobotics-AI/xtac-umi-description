@@ -16,6 +16,9 @@ get_urdf_path = slave.get_urdf_path
 # Original imported URDFs, kept only as regression references.
 DATA = Path(__file__).resolve().parent / "data"
 
+# camera_link -> camera_optical_link along +Z: the lens window's outer apex.
+OPTICAL_AHEAD = .0257
+
 
 # Master and slave flange axes in the native body axes (+X toward the tips):
 # +Z along the tool axis, +Y toward the left finger, +X = native -Z.
@@ -151,15 +154,19 @@ def test_slave_geometry_inertias_and_eef_match_locked_upstream(with_mount, openi
     assert {l.get("name") for l in current.findall("link")} == names | ({"taccap_mount_link"} if with_mount else set())
     children = {j.find("child").get("link") for j in current.findall("joint")}
     assert {l.get("name") for l in current.findall("link")} - children == {"taccap_mount_link" if with_mount else "taccap_base_link"}
-    # The one local frame change: the camera point moves 2.75 mm along -Z to the
-    # RS00 camera datum (scripts/import_slave.py CAMERA_XYZ).
-    camera_shift = np.eye(4)
+    # The local frame changes: camera_link moves 2.75 mm along -Z to the RS00
+    # camera datum, and the optical frame moves on to the window's outer apex
+    # (scripts/import_slave.py CAMERA_XYZ, OPTICAL_XYZ).
+    camera_shift, optical_shift = np.eye(4), np.eye(4)
     camera_shift[2, 3] = -.00275
+    optical_shift[2, 3] = OPTICAL_AHEAD
     for name, pose in new_fk.items():
         before = "flange_link" if name == "taccap_mount_link" else name
         expected = shift @ old_fk[before]
-        if name in ("taccap_camera_link", "taccap_camera_optical_link"):
+        if name == "taccap_camera_link":
             expected = expected @ camera_shift
+        elif name == "taccap_camera_optical_link":
+            expected = shift @ old_fk["taccap_camera_link"] @ camera_shift @ optical_shift @ np.linalg.inv(old_fk["taccap_camera_link"]) @ old_fk[before]
         np.testing.assert_allclose(pose, expected, atol=1e-12)
     old_visuals, new_visuals = visuals(original, old_fk), visuals(current, new_fk)
     assert old_visuals.keys() == new_visuals.keys()
@@ -291,7 +298,7 @@ def test_master_and_slave_correspond_in_the_follower_frame(opening):
 
 
 # (model, with_mount, prefix, window ring distance ahead of the camera origin):
-# the camera point is 22.7 mm behind the ring (the RS00 datum), for the slave and masters.
+# camera_link is 22.7 mm behind the ring (the RS00 datum), for the slave and masters.
 CAMERA_CASES = [
     ("slave", False, "taccap", .0227),
     ("slave", True, "taccap", .0227),
@@ -319,7 +326,8 @@ def test_camera_frames_sit_on_the_dome_window(model, with_mount, prefix, ring):
     np.testing.assert_allclose(camera[:3, :3], fk[f"{prefix}_eef_link"][:3, :3], atol=1e-12)
     np.testing.assert_allclose(optical[:3, :3], camera[:3, :3] @ Rotation.from_euler("z", -np.pi / 2).as_matrix(), atol=1e-12)
     np.testing.assert_allclose(optical[:3, 2], camera[:3, 2], atol=1e-12)
-    np.testing.assert_allclose(optical[:3, 3], camera[:3, 3])
+    # The optical frame sits on the window's outer apex, 25.7 mm ahead along +Z.
+    np.testing.assert_allclose(optical[:3, 3], camera[:3, 3] + camera[:3, 2] * OPTICAL_AHEAD, atol=1e-12)
     np.testing.assert_allclose(optical[:3, 1] @ fk[f"{prefix}_eef_link"][:3, 0], 1, atol=1e-12)
     if model == "slave":
         base_frame = fk["taccap_base_link"]
@@ -327,6 +335,7 @@ def test_camera_frames_sit_on_the_dome_window(model, with_mount, prefix, ring):
     # Flat window ring (r 8.5-9.2 mm) lies `ring` ahead of the origin, on its axis.
     # Express in (axial, lateral, lateral) = (camera z, x, y).
     local = ((tri.reshape(-1, 3) - camera[:3, 3]) @ camera[:3, :3])[:, [2, 0, 1]]
+    ring_distance = ring
     local[:, 0] -= ring
     radius = np.hypot(local[:, 1], local[:, 2])
     ring = (abs(local[:, 0]) < 1e-6) & (radius > .0084) & (radius < .0093)
@@ -340,3 +349,5 @@ def test_camera_frames_sit_on_the_dome_window(model, with_mount, prefix, ring):
     np.testing.assert_allclose(centre[1:], 0, atol=1e-5)
     assert np.sqrt(solution[3] + centre @ centre) == pytest.approx(.013907, abs=2e-6)
     assert cap[:, 0].max() == pytest.approx(.003, abs=1e-6)
+    # That apex, ring + dome, is the optical origin.
+    assert ring_distance + cap[:, 0].max() == pytest.approx(OPTICAL_AHEAD, abs=1e-6)
