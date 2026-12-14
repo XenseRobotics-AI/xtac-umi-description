@@ -86,6 +86,7 @@ master.get_usd_path(side="right", animated=True)
 - 所有 link 的轴向一致：+Z 沿工具轴指向指尖，+Y 指向左手指。
 - 手指开合范围 0 至 0.5047 rad（28.92°）；右手指主动，左手指镜像跟随。
 - EEF 为闭合指尖中心。带转接件时，`taccap_mount_link` 位于 `taccap_base_link` 下方 12 mm。
+- `*_camera_optical_link` 是腕部相机视点，位于镜窗外表面顶点；相机外参和仿真相机请使用它。
 - 主爪的 `<side>_follower_link` 等同于从爪的 `taccap_base_link`。`<side>_tracker_link` 精确复现
   TacCap-Gripper 内置的 tracker → EE 外参。
 

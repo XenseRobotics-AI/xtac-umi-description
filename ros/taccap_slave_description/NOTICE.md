@@ -19,8 +19,9 @@ package. The RS00 slave is the separate package `taccap_slave_rs00_description`.
   `taccap_mount_link`; remove the snapshot's bare virtual flange and rename the
   mounted flange/joint. Mounted base offset remains +12 mm along Z.
 - Retain 1.1 Nm EL05 effort instead of the snapshot's 4 Nm.
-- Move the camera point (a placeholder on the camera PCB) 2.75 mm along −Z to the RS00 camera datum (22.7 mm
-  behind the window ring).
+- Move `taccap_camera_link` 2.75 mm along −Z to the RS00 camera datum (22.7 mm
+  behind the window ring), and `taccap_camera_optical_link` 25.7 mm ahead of it
+  to the outer apex of the lens window.
 - Generate prefixable Xacro; preserve mesh bytes, masses, COMs, full inertia
   tensors, local geometry transforms, hinge axes, limits and mimic.
 - Visuals use per-material parts cut from the imported meshes, coloured like

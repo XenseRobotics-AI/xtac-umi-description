@@ -84,7 +84,7 @@
         "taccap_camera_optical_link"
       ],
       "source": "Placement of the camera CAD part in the RS00 CAD model, on the dome-window axis 22.7 mm behind the window ring; from the taccap_base_link origin: dX -24.65 mm, dY 0, dZ 66.85 mm.",
-      "camera_link_origin": "Lens optical centre on the window axis",
+      "camera_link_origin": "Camera mount datum on the window axis, 22.7 mm behind the window ring",
       "axes": "camera_link shares the base/flange and EEF axes (+Z optical axis = tool axis, +Y left finger, +X toward the off-axis fingers); optical link rpy [0, 0, -pi/2] (REP-103: +Z optical axis, +X image right, +Y image down toward the fingers)",
       "intrinsics": "Per-device fisheye intrinsics are stored in the gripper firmware (TacCap-Gripper SDK)",
       "base_to_camera_xyz_m": [
@@ -96,6 +96,12 @@
         0.0,
         0.0,
         0.0
+      ],
+      "optical_link_origin": "camera_optical_link is the camera viewpoint: the outer apex of the lens window, xyz [0, 0, 0.0257] from camera_link (rpy [0, 0, -pi/2]). Use it for camera extrinsics and simulated cameras.",
+      "base_to_optical_xyz_m": [
+        -0.02465,
+        0.0,
+        0.09255
       ]
     },
     "master_correspondence": {
@@ -184,8 +190,8 @@
       "usd/meshes/right/right_link__silver.usdc": "336434e7c78bb0f149c0a35e778066582eaffa329d00b5d1ed2b0b773783c284",
       "usd/meshes/right/right_link__yellow.usdc": "6d4c899bdeb7fffab096c391daab218e0b9374ff35e344d58d55b58c3f225a66",
       "usd/meshes/right/right_link_silkscreen.usdc": "c9339f1f0b920694032b21bcf711d83df80e7aa763ed09251fb7e12e2384f8ea",
-      "usd/taccap_g1_slave_rs00_right.usda": "ad4a6739ac94c388fc09ef26ba437068bde876e8e076557d3a5ffbc973d8cf67",
-      "usd/taccap_g1_slave_rs00_right_with_mount.usda": "bbda9061c675097a8717a0508b090fcce6d5b5ffd49f6bf2660321325ca343cc"
+      "usd/taccap_g1_slave_rs00_right.usda": "2a9752ea5d7213b41a97d94dfe11d6a1ded98042302525166e039d52d0abbe7c",
+      "usd/taccap_g1_slave_rs00_right_with_mount.usda": "112727d7f16931f855b0381b191a8b69ba7a131e70b78031b1b1eab9c0cace93"
     }
   },
   "mesh_sha256": {

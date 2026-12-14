@@ -26,6 +26,8 @@ SOURCE = VENDOR / "source"
 ASSETS = ROOT / "ros/taccap_slave_rs00_description"
 PACKAGE = "taccap_slave_rs00_description"
 MACRO = "taccap_g1_slave_rs00"
+# Optical frame on the outer apex of the camera window, along the optical axis.
+OPTICAL_XYZ = "0 0 0.0257"
 XACRO = "http://www.ros.org/wiki/xacro"
 SIDES = ("left", "right")
 # Only the shipped model is vendored; authoring records are not part of the release.
@@ -76,6 +78,8 @@ def side_body(side):
         if element.tag in ("material",) or element.tag is ET.Comment:
             continue  # materials are shared by both sides, see macro_text()
         element = copy.deepcopy(element)
+        if element.get("name") == "taccap_camera_optical_joint":
+            element.find("origin").set("xyz", OPTICAL_XYZ)
         for node in element.iter():
             for attribute in ("name", "link", "joint"):
                 if attribute in node.attrib:

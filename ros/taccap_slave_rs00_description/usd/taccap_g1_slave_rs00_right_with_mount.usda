@@ -216,7 +216,7 @@ def Xform "TacCap"
 
         def Xform "taccap_camera_optical_link"
         {
-            matrix4d xformOp:transform = ( (0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (-0.02465, 1.27888e-10, 0.0668499999989, 1) )
+            matrix4d xformOp:transform = ( (0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (-0.02465, 1.27888e-10, 0.0925499999989, 1) )
             uniform token[] xformOpOrder = ["xformOp:transform"]
         }
     }

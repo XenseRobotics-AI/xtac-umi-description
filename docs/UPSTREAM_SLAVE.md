@@ -31,11 +31,12 @@
 
 型号相关的适配：
 
-- EL05：保留 **1.1 N·m** 力矩上限，覆盖快照 URDF 的 4 N·m；相机点沿 −Z 移 2.75 mm，与 RS00 的相机基准
-  （窗环后 22.7 mm）一致。按材质拆分的 visual 零件由
+- EL05：保留 **1.1 N·m** 力矩上限，覆盖快照 URDF 的 4 N·m；`taccap_camera_link` 沿 −Z 移 2.75 mm，
+  与 RS00 的相机安装基准（窗环后 22.7 mm）一致。按材质拆分的 visual 零件由
   `scripts/generate_appearance_parts.py` 生成。
 - RS00：力矩上限 **3.6 N·m**（RobStride RS00 持续堵转扭矩）。快照自带按材质拆分的 visual 网格；
   导入脚本检查左右手的材质、裸模型与带安装座模型的一致性。
+- 两种型号：`taccap_camera_optical_link` 相对 `taccap_camera_link` 沿光轴前移 25.7 mm，落在镜窗外表面顶点。
 
 质心和完整惯量张量直接保留快照数值。MJCF 的执行器、传感器、接触/控制参数在各包的
 `config/mujoco.xml` 维护；电机凸包与夹指铰链重叠，因此排除电机与左右夹指的内部碰撞，物体与夹爪

@@ -2,7 +2,7 @@
 
 ``vendor/taccap_slave/source`` is the released model (``SNAPSHOT_PREFIXES``),
 with authoring comments removed; ``vendor/taccap_slave/upstream.json`` locks the SHA-256
-of every file. Only root names/attachment, motor effort, the camera point,
+of every file. Only root names/attachment, motor effort, the camera frames,
 Xacro parameterization and appearance differ locally; physical properties are copied
 verbatim. Each visual is replaced by its per-material parts (``<stem>__<material>.STL``,
 see ``generate_appearance_parts.py``) and fingertip silkscreen, coloured with the
@@ -30,6 +30,8 @@ XACRO = "http://www.ros.org/wiki/xacro"
 # Only the shipped model is vendored; authoring records are not part of the release.
 SNAPSHOT_PREFIXES = ("LICENSES/", "meshes/", "urdf/")
 CAMERA_XYZ = "-0.02275 0 0.0585"
+# Optical frame on the outer apex of the camera window, along the optical axis.
+OPTICAL_XYZ = "0 0 0.0257"
 ET.register_namespace("xacro", XACRO)
 
 
@@ -53,10 +55,10 @@ def adapted_urdf(with_mount):
         root.remove(root.find("joint[@name='flange_to_base_joint']"))
     for limit in root.findall("joint[@type='revolute']/limit"):
         limit.set("effort", "1.1")
-    # Camera point: the lens optical centre (the RS00 datum), on the window axis
-    # 22.7 mm behind the window ring (25.7 mm behind the lens outer surface). The
-    # snapshot's point, 2.75 mm further forward, was a placeholder on the PCB.
+    # camera_link: the RS00 camera mount datum, 2.75 mm behind the snapshot's.
+    # The optical frame sits 25.7 mm ahead of it, on the window's outer apex.
     root.find("joint[@name='taccap_camera_joint']/origin").set("xyz", CAMERA_XYZ)
+    root.find("joint[@name='taccap_camera_optical_joint']/origin").set("xyz", OPTICAL_XYZ)
     return root
 
 
