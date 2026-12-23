@@ -205,4 +205,10 @@
     <parent link="left_base_link" />
     <child link="left_follower_link" />
   </joint>
+  <link name="left_imu_link" />
+  <joint name="left_imu_joint" type="fixed">
+    <origin xyz="-0.0014 0.0299 0.0285" rpy="0 0 0" />
+    <parent link="left_base_link" />
+    <child link="left_imu_link" />
+  </joint>
 </robot>

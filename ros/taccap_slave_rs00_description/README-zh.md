@@ -30,6 +30,9 @@ slave_rs00.get_xacro_path()                               # 一个宏，调用�
 Xacro 宏 `taccap_g1_slave_rs00` 的参数为 `side`（必填）、`prefix`、`with_mount` 和 `mesh_root`；网格位于 `meshes/<side>/`。
 坐标系与偏移见[坐标系规范](../../docs/TACCAP_FLANGE_FRAMES-zh.md)。
 
+`taccap_imu_link` 固定在 `taccap_base_link` 上，与 EEF 同向。Xacro 导入脚本从
+`config/<side>/model.json` 的 `urdf_frames.imu` 读取位姿，同侧裸爪与带转接件版本共用该值。
+
 ## 关节
 
 `taccap_right_finger_joint` 为主动关节，范围 0 至 0.5047 rad（28.92°），0 为闭合；

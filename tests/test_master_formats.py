@@ -51,7 +51,7 @@ def test_master_urdf_mjcf_usd_fk(side, opening):
     urdf = ET.parse(get_master_urdf_path(side=side)).getroot()
     model = mujoco.MjModel.from_xml_path(str(get_master_mjcf_path(side=side)))
     data = mujoco.MjData(model)
-    assert (model.nq, model.nv, model.nu, model.neq, model.nmocap) == (0, 0, 0, 0, 8)
+    assert (model.nq, model.nv, model.nu, model.neq, model.nmocap) == (0, 0, 0, 0, 9)
     assert not model.geom_contype.any() and not model.geom_conaffinity.any()
     assert not model.body_mass.any() and not model.body_inertia.any()
     set_opening(model, data, opening)
@@ -106,6 +106,7 @@ def test_master_urdf_mjcf_usd_fk(side, opening):
     )
     mujoco.mj_resetDataKeyframe(model, independent, 0)
     set_opening(model, data, 1)
+    np.testing.assert_allclose(independent.mocap_pos, data.mocap_pos, atol=1e-12)
     np.testing.assert_allclose(independent.mocap_quat, data.mocap_quat, atol=1e-12)
 
 
@@ -125,6 +126,9 @@ def test_master_formats_relocated(tmp_path, side, usd_compliance):
         stage = Usd.Stage.Open(str(path))
         assert UsdGeom.GetStageMetersPerUnit(stage) == 1
         assert UsdGeom.GetStageUpAxis(stage) == "Z"
+        imu = stage.GetPrimAtPath(f"/Master/{side}_base_link/{side}_imu_link")
+        assert imu.IsA(UsdGeom.Xform) and not imu.GetChildren()
+        assert not UsdGeom.Xformable(imu).TransformMightBeTimeVarying()
         for prim in stage.Traverse():
             # No physical schemas, including mimic. Shading schemas (NodeDefAPI,
             # MaterialBindingAPI) are expected on the material layer.
@@ -176,6 +180,8 @@ def test_master_xacro_combines_sides(tmp_path, prefix):
         source = ET.parse(get_master_urdf_path(side=side)).getroot()
         for joint in source.findall("joint"):
             actual = resolved.find(f"joint[@name='{prefix}{joint.get('name')}']")
+            for tag in ("parent", "child"):
+                assert actual.find(tag).get("link") == prefix + joint.find(tag).get("link")
             for tag in ("origin", "axis", "limit"):
                 expected = joint.find(tag)
                 if expected is not None:

@@ -230,6 +230,12 @@ def Xform "TacCap"
             matrix4d xformOp:transform = ( (0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (-0.0246499999998, 1.53107e-10, 0.0925500000076, 1) )
             uniform token[] xformOpOrder = ["xformOp:transform"]
         }
+
+        def Xform "taccap_imu_link"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.0152, 0.0272, 0.0489, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
     }
 
     def Xform "taccap_motor_link" (

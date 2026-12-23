@@ -74,7 +74,16 @@ def mounted_source(side):
 def side_body(side):
     """Links and joints of one side, prefixed, with ``${mesh_root}`` mesh paths."""
     elements = []
-    for element in mounted_source(side):
+    model = mounted_source(side)
+    # Append the IMU joint so existing MuJoCo body IDs stay stable.
+    config = json.loads((ASSETS / "config" / side / "model.json").read_text())
+    imu = config["urdf_frames"]["imu"]
+    model.insert(list(model).index(model.find("joint")), ET.Element("link", name=imu["link"]))
+    joint = ET.SubElement(model, "joint", name="taccap_imu_joint", type="fixed")
+    ET.SubElement(joint, "parent", link=imu["parent"])
+    ET.SubElement(joint, "child", link=imu["link"])
+    ET.SubElement(joint, "origin", xyz=" ".join(map(str, imu["xyz"])), rpy=" ".join(map(str, imu["rpy"])))
+    for element in model:
         if element.tag in ("material",) or element.tag is ET.Comment:
             continue  # materials are shared by both sides, see macro_text()
         element = copy.deepcopy(element)

@@ -21,6 +21,7 @@ tensors; the left slave's are mirrored from the right. The robosuite and XTac-UM
   Mesh paths become `${mesh_root}/<side>/...`.
 - Move `taccap_camera_optical_link` 25.7 mm along the optical axis from
   `taccap_camera_link` to the outer apex of the lens window.
+- Add a massless `taccap_imu_link` fixed to `taccap_base_link` with a side-specific offset.
 - Preserve mesh bytes, masses, COMs, full inertia tensors, local geometry
   transforms, hinge axes, limits (3.6 N·m RS00 effort) and mimic.
 - Generate URDF, MJCF and USD locally per side. MuJoCo actuator, sensor and

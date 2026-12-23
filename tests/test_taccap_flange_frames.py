@@ -109,7 +109,10 @@ def test_master_visuals_preserved_and_root_on_rear_surface(side, opening):
     angle = opening * .5047492196767601
     old_fk, new_fk = frames(original, angle), frames(current, angle)
     # The root carries the shell meshes; their native frame is the original base_link.
-    assert {l.get("name") for l in current.findall("link")} == {f"{side}_{n}_link" for n in ("base", "right", "left", "tracker", "eef", "camera", "camera_optical", "follower")}
+    assert {l.get("name") for l in current.findall("link")} == {f"{side}_{n}_link" for n in ("base", "right", "left", "tracker", "eef", "imu", "camera", "camera_optical", "follower")}
+    imu = new_fk[f"{side}_imu_link"]
+    np.testing.assert_allclose(imu[:3, 3], [-.0014, .0299, .0285], atol=1e-12)
+    np.testing.assert_allclose(imu[:3, :3], new_fk[f"{side}_eef_link"][:3, :3], atol=1e-12)
     old_visuals, new_visuals = visuals(original, old_fk), visuals(current, new_fk)
     shift = new_visuals["base_link.STL"]
     # Root on the rear outer surface: 23.5 mm ahead of the former virtual flange.

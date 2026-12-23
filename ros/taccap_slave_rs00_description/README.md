@@ -33,6 +33,10 @@ The Xacro macro `taccap_g1_slave_rs00` takes `side` (required), `prefix`, `with_
 `mesh_root`; meshes are under `meshes/<side>/`. Frames and offsets are in the
 [frame specification](../../docs/TACCAP_FLANGE_FRAMES.md).
 
+`taccap_imu_link` is fixed to `taccap_base_link` with the EEF axes. The Xacro
+importer reads its pose from `urdf_frames.imu` in `config/<side>/model.json`
+for both adapter options.
+
 ## Joints
 
 `taccap_right_finger_joint` drives, 0 to 0.5047 rad (28.92°), 0 = closed;

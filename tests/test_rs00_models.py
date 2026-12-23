@@ -164,6 +164,10 @@ def test_xacro_can_compose_two_prefixed_grippers(tmp_path):
     for prefix in ("left_", "right_"):
         mimic = root.find(f"./joint[@name='{prefix}taccap_left_finger_joint']/mimic")
         assert mimic.get("joint") == f"{prefix}taccap_right_finger_joint"
+        imu = root.find(f"joint[@name='{prefix}taccap_imu_joint']")
+        assert imu.find("parent").get("link") == f"{prefix}taccap_base_link"
+        assert imu.find("child").get("link") == f"{prefix}taccap_imu_link"
+        assert root.find(f"link[@name='{prefix}taccap_imu_link']") is not None
     for prefix in ("left_", "right_"):
         meshes = root.findall(f".//link[@name='{prefix}taccap_base_link']//mesh")
         assert meshes and all(

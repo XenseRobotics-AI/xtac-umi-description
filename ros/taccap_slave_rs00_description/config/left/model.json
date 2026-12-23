@@ -43,6 +43,20 @@
     "base": "taccap_base_link",
     "mount": "taccap_mount_link",
     "eef": "taccap_eef_link",
+    "imu": {
+      "link": "taccap_imu_link",
+      "parent": "taccap_base_link",
+      "xyz": [
+        -0.0152,
+        0.0272,
+        0.0489
+      ],
+      "rpy": [
+        0,
+        0,
+        0
+      ]
+    },
     "active_joint": "taccap_right_finger_joint",
     "mimic_joint": "taccap_left_finger_joint",
     "base_definition": "Gripper mounting face centre (body/adapter mating face) in both variants; carries the body meshes and 0.199 kg body inertial. Motor and physical camera have separate fixed links.",
@@ -191,8 +205,8 @@
       "usd/meshes/left/right_link__silver.usdc": "57b538ec4d9d395c587b37b3e9daefa930558719677b35c9beebe077a060aedb",
       "usd/meshes/left/right_link__yellow.usdc": "ad422c26c9732e7e1156430d409dc4f2e9a01f91501a62b3bc201eb2cab30676",
       "usd/meshes/left/right_link_silkscreen.usdc": "c9339f1f0b920694032b21bcf711d83df80e7aa763ed09251fb7e12e2384f8ea",
-      "usd/taccap_g1_slave_rs00_left.usda": "826b4f93540ed9ae20f32eef94cc2cb000526208aa8d163b7435e825bd11bb99",
-      "usd/taccap_g1_slave_rs00_left_with_mount.usda": "78107c999bf23920eef06b84596c0ae7d9bd5a46b8aa0c609c5e475d29210557"
+      "usd/taccap_g1_slave_rs00_left.usda": "7bf4067899d72cda80fd439ad136a28ca9997abd46becd881a95cec7ab2ea044",
+      "usd/taccap_g1_slave_rs00_left_with_mount.usda": "efac98e88161ffc65b7ec90fa36bb9dd46d185918e3a40a5d06db4c6474bdec7"
     }
   },
   "mesh_sha256": {

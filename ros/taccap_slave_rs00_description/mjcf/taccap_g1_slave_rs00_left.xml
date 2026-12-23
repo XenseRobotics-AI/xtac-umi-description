@@ -107,6 +107,7 @@
         <geom name="camera_link_visual_lens" type="mesh" mass="0" mesh="taccap_left_camera_link__lens_mesh" pos="0 0 0" quat="1 0 0 0" group="1" contype="0" conaffinity="0" material="taccap_lens" />
         <geom name="camera_link_collision" type="mesh" mass="0" mesh="taccap_left_camera_link_mesh" pos="0 0 0" quat="1 0 0 0" group="0" rgba="0.75294 0.75294 0.75294 0" />
       </body>
+      <body name="taccap_imu_link" pos="-0.0152 0.0272 0.0489" quat="1 0 0 0" />
       <site name="ft_frame" pos="0 0 0" size="0.005" rgba="1 0 0 0" group="1" />
     </body>
   </worldbody>

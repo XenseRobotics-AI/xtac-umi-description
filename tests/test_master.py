@@ -32,13 +32,13 @@ def test_master_portability_and_kinematic_contract(tmp_path, side):
     path = destination / get_master_urdf_path(side=side).relative_to(ASSET_ROOT)
     root = ET.parse(path).getroot()
     links = {link.get("name") for link in root.findall("link")}
-    assert links == {f"{side}_{suffix}_link" for suffix in ("base", "tracker", "left", "right", "eef", "camera", "camera_optical", "follower")}
+    assert links == {f"{side}_{suffix}_link" for suffix in ("base", "tracker", "left", "right", "eef", "imu", "camera", "camera_optical", "follower")}
     assert not root.findall(".//inertial") and not root.findall(".//collision")
     for mesh in root.findall(".//mesh"):
         resolved = (path.parent / mesh.get("filename")).resolve()
         assert resolved.is_relative_to(destination) and resolved.is_file()
     joints = {joint.get("name"): joint for joint in root.findall("joint")}
-    assert len(joints) == 7
+    assert len(joints) == 8
     for suffix, limits in (
         ("right", (0, 0.5047492196767601)),
         ("left", (-0.5047492196767601, 0)),
@@ -54,6 +54,16 @@ def test_master_portability_and_kinematic_contract(tmp_path, side):
     # EEF +Z points toward the tips: same axes as the flange root.
     assert joints[f"{side}_eef_joint"].find("origin").get("rpy") == "0 0 0"
     assert not list(root.find(f"link[@name='{side}_eef_link']"))
+    imu = joints[f"{side}_imu_joint"]
+    assert imu.get("type") == "fixed"
+    assert imu.find("parent").get("link") == f"{side}_base_link"
+    assert imu.find("child").get("link") == f"{side}_imu_link"
+    assert not list(root.find(f"link[@name='{side}_imu_link']"))
+    config = json.loads((destination / "config/master.json").read_text())["urdf_frames"][side]["imu"]
+    assert config["link"] == imu.find("child").get("link")
+    assert config["parent"] == imu.find("parent").get("link")
+    for key in ("xyz", "rpy"):
+        np.testing.assert_allclose(np.fromstring(imu.find("origin").get(key), sep=" "), config[key], atol=1e-12)
     # The shell meshes sit on the root; only the left link4 visual keeps its
     # source -90 degree Z correction relative to the shell.
     base = root.find(f"link[@name='{side}_base_link']")

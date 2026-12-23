@@ -27,6 +27,8 @@ master.get_urdf_path(side="left")      # 另有 get_xacro_path、get_mjcf_path�
 `<side>_tracker_link`，与从爪对应请用 `<side>_follower_link`。详见
 [坐标系规范](../../docs/TACCAP_FLANGE_FRAMES-zh.md)。
 
+`<side>_imu_link` 固定在 `<side>_base_link` 上，与 EEF 同向。左右主爪的 IMU 相对各自本体的偏移相同。
+
 `<side>_right_joint` 为主动关节，范围 0 至 0.5047 rad（28.92°），0 为闭合；
 `<side>_left_joint` 镜像跟随。
 
