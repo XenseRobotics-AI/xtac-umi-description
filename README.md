@@ -2,15 +2,142 @@
 
 [中文](README-zh.md)
 
-Robot descriptions of the **XTac-UMI G1** tactile data-collection gripper, in
-URDF, Xacro, MJCF and USD:
+Robot descriptions of the **XTac UMI G1** tactile data-collection gripper in
+URDF, Xacro, MJCF and USD.
 
-- **Master** (handheld, the leader): left and right.
-- **Slave** (arm-mounted, the follower), bare or with the flange adapter, in two
-  models: **RS00** (current; separate left and right models) and **EL05**
-  (earlier; one model for both sides, maintained for existing units).
+[Master Gripper (L/R)](#master-gripper-lr) · [Slave Gripper](#slave-gripper) ·
+[Quick start](#quick-start) · [Frames and flange](docs/TACCAP_FLANGE_FRAMES.md)
 
-![RS00 slave, left and right, closed and open](ros/taccap_slave_rs00_description/preview.png)
+The previews use the models from commit `e8521b2`.
+Each loop rotates the model through 360° and shows the full finger travel.
+Both formats share the same camera and timing for each gripper. The USD previews
+use OpenUSD geometry, colours and kinematic poses with the same renderer as the MJCF previews.
+
+## Master Gripper (L/R)
+
+The handheld gripper is available in L and R configurations. Both models provide visual geometry and kinematics.
+
+<details open>
+<summary><strong>USD · OpenUSD preview</strong></summary>
+
+<table>
+<tr><th width="50%">L</th><th width="50%">R</th></tr>
+<tr>
+<td align="center"><img src="assets/readme/master-left-usd.gif" width="360" alt="Master Gripper (L) USD model rotating and opening its fingers"></td>
+<td align="center"><img src="assets/readme/master-right-usd.gif" width="360" alt="Master Gripper (R) USD model rotating and opening its fingers"></td>
+</tr>
+<tr>
+<td align="center"><a href="ros/taccap_master_description/usd/left_open_close.usda">Animated USD</a></td>
+<td align="center"><a href="ros/taccap_master_description/usd/right_open_close.usda">Animated USD</a></td>
+</tr>
+</table>
+
+</details>
+
+<details open>
+<summary><strong>MJCF · MuJoCo</strong></summary>
+
+<table>
+<tr><th width="50%">L</th><th width="50%">R</th></tr>
+<tr>
+<td align="center"><img src="assets/readme/master-left-mjcf.gif" width="360" alt="Master Gripper (L) MJCF model rotating and opening its fingers"></td>
+<td align="center"><img src="assets/readme/master-right-mjcf.gif" width="360" alt="Master Gripper (R) MJCF model rotating and opening its fingers"></td>
+</tr>
+<tr>
+<td align="center"><a href="ros/taccap_master_description/mjcf/left.xml">MJCF file</a></td>
+<td align="center"><a href="ros/taccap_master_description/mjcf/right.xml">MJCF file</a></td>
+</tr>
+</table>
+
+</details>
+
+[Master Gripper model guide](ros/taccap_master_description/README.md) ·
+[URDF (L)](ros/taccap_master_description/urdf/taccap_g1_master_left.urdf) ·
+[URDF (R)](ros/taccap_master_description/urdf/taccap_g1_master_right.urdf)
+
+## Slave Gripper
+
+### RS00
+
+Model version `slave-v2026.12.05`. The previews show the L and R configurations with the flange adapter installed.
+
+<details open>
+<summary><strong>USD · OpenUSD preview</strong></summary>
+
+<table>
+<tr><th width="50%">L</th><th width="50%">R</th></tr>
+<tr>
+<td align="center"><img src="assets/readme/slave-rs00-left-with-mount-usd.gif" width="360" alt="RS00 Slave Gripper (L) with flange adapter, rotating and opening in the USD preview"></td>
+<td align="center"><img src="assets/readme/slave-rs00-right-with-mount-usd.gif" width="360" alt="RS00 Slave Gripper (R) with flange adapter, rotating and opening in the USD preview"></td>
+</tr>
+<tr>
+<td align="center"><a href="ros/taccap_slave_rs00_description/usd/taccap_g1_slave_rs00_left_with_mount.usda">USD file</a></td>
+<td align="center"><a href="ros/taccap_slave_rs00_description/usd/taccap_g1_slave_rs00_right_with_mount.usda">USD file</a></td>
+</tr>
+</table>
+
+</details>
+
+<details open>
+<summary><strong>MJCF · MuJoCo</strong></summary>
+
+<table>
+<tr><th width="50%">L</th><th width="50%">R</th></tr>
+<tr>
+<td align="center"><img src="assets/readme/slave-rs00-left-with-mount-mjcf.gif" width="360" alt="RS00 Slave Gripper (L) with flange adapter, rotating and opening in MuJoCo"></td>
+<td align="center"><img src="assets/readme/slave-rs00-right-with-mount-mjcf.gif" width="360" alt="RS00 Slave Gripper (R) with flange adapter, rotating and opening in MuJoCo"></td>
+</tr>
+<tr>
+<td align="center"><a href="ros/taccap_slave_rs00_description/mjcf/taccap_g1_slave_rs00_left_with_mount.xml">MJCF file</a></td>
+<td align="center"><a href="ros/taccap_slave_rs00_description/mjcf/taccap_g1_slave_rs00_right_with_mount.xml">MJCF file</a></td>
+</tr>
+</table>
+
+</details>
+
+[RS00 Slave Gripper model guide](ros/taccap_slave_rs00_description/README.md)
+
+### EL05
+
+Model version `slave-v2026.10.23`. The EL05 Slave Gripper uses one model for both sides. The mounting assembly model includes the 12 mm `Asm_link` flange adapter.
+
+<details open>
+<summary><strong>USD · OpenUSD preview</strong></summary>
+
+<table>
+<tr><th width="50%">Slave Gripper</th><th width="50%">Slave Gripper + Flange Adapter</th></tr>
+<tr>
+<td align="center"><img src="assets/readme/slave-bare-usd.gif" width="360" alt="Slave Gripper USD model rotating and opening its fingers"></td>
+<td align="center"><img src="assets/readme/slave-with-mount-usd.gif" width="360" alt="Slave Gripper USD model with flange adapter rotating and opening its fingers"></td>
+</tr>
+<tr>
+<td align="center"><a href="ros/taccap_slave_description/usd/taccap_g1_slave.usda">USD file</a></td>
+<td align="center"><a href="ros/taccap_slave_description/usd/taccap_g1_slave_with_mount.usda">USD file</a></td>
+</tr>
+</table>
+
+</details>
+
+<details open>
+<summary><strong>MJCF · MuJoCo</strong></summary>
+
+<table>
+<tr><th width="50%">Slave Gripper</th><th width="50%">Slave Gripper + Flange Adapter</th></tr>
+<tr>
+<td align="center"><img src="assets/readme/slave-bare-mjcf.gif" width="360" alt="Slave Gripper MJCF model rotating and opening its fingers"></td>
+<td align="center"><img src="assets/readme/slave-with-mount-mjcf.gif" width="360" alt="Slave Gripper MJCF model with flange adapter rotating and opening its fingers"></td>
+</tr>
+<tr>
+<td align="center"><a href="ros/taccap_slave_description/mjcf/taccap_g1_slave.xml">MJCF file</a></td>
+<td align="center"><a href="ros/taccap_slave_description/mjcf/taccap_g1_slave_with_mount.xml">MJCF file</a></td>
+</tr>
+</table>
+
+</details>
+
+[Slave Gripper model guide](ros/taccap_slave_description/README.md) ·
+[Slave Gripper URDF](ros/taccap_slave_description/urdf/taccap_g1_slave.urdf) ·
+[Slave Gripper + Flange Adapter URDF](ros/taccap_slave_description/urdf/taccap_g1_slave_with_mount.urdf)
 
 ## Layout
 
@@ -20,15 +147,15 @@ ros/taccap_slave_description/       ROS 2 package: EL05 slave
 ros/taccap_master_description/      ROS 2 package: master, left and right
 python/taccap_description/          Python package: path helpers over the ROS packages
 vendor/                             Hash-locked slave model snapshots
-scripts/                            Generators for every derived file
+scripts/                            Model and preview generators
+assets/readme/                      Animated previews for the repository homepage
 docs/                               Frames, appearance, model updates
 tests/                              Model and generator tests
 ```
 
 Each ROS package holds the URDF, Xacro, MJCF, USD, meshes and an RViz launch
-file. The Python package holds no data of its own: its wheel installs the ROS
-package directories as `taccap_description.share`, so a pip install and a ROS
-install read the same files.
+file. The Python wheel installs the ROS package directories as
+`taccap_description.share` and uses the same model files as a ROS installation.
 
 ## Quick start
 
@@ -72,18 +199,20 @@ slave.get_urdf_path(with_mount=True)                     # EL05
 master.get_usd_path(side="right", animated=True)
 ```
 
-Each module offers `get_urdf_path`, `get_xacro_path`, `get_mjcf_path` and
-`get_usd_path`. `slave` takes `with_mount=`; `master` takes `side=` (and
-`animated=` for USD); `slave_rs00` takes `side=` and `with_mount=`, has one
-Xacro macro for both sides and adds `get_config_path(side=)`. Plain `.urdf`
-files use relative mesh paths and open directly in URDF viewers.
+Use `side=` to select the Master Gripper configuration and `animated=` to
+select the animated USD. The EL05 URDF, MJCF and USD helpers accept
+`with_mount=`. Their RS00 equivalents require `side=` and also accept
+`with_mount=`. Both Slave Gripper modules provide a shared macro through
+`get_xacro_path()`. Pass `with_mount` when instantiating the macro, and
+also pass `side` for RS00. RS00 provides `get_config_path(side=)` for model
+metadata. Plain `.urdf` files use relative mesh paths and open directly in URDF viewers.
 
 ## Key parameters
 
 | Item | RS00 slave | EL05 slave |
 | --- | --- | --- |
 | Finger motor | RobStride RS00, 3.6 N·m continuous stall torque | RobStride EL05, 1.1 N·m maximum output torque |
-| Mass (bare / with adapter) | 0.930 / 0.965 kg | 0.750 / 0.785 kg |
+| Mass (gripper / gripper + adapter) | 0.930 / 0.965 kg | 0.750 / 0.785 kg |
 | EEF from `taccap_base_link` | `[0.03485, 0, 0.2092578]` m | `[0.036575, 0, 0.2009217]` m |
 | Offset from the master, in `<side>_follower_link` | EEF (−1.725, 0, +8.336) mm, camera (−1.80, 0, +8.35) mm | within 0.1 mm |
 
@@ -115,8 +244,8 @@ python scripts/generate_master_models.py    # master Xacro, MJCF and USD
 python -m pytest -q
 ```
 
-Run the generators in this order. Every generator accepts `--check`, which CI
-uses to reject stale files.
+Run the model generators in the order shown above. CI runs these six scripts
+with `--check` to detect stale files.
 
 - The slave models come from the hash-locked snapshots in `vendor/`. See the
   [model update workflow](docs/UPSTREAM_SLAVE.md) (in Chinese).
@@ -124,9 +253,17 @@ uses to reject stale files.
 - Colours come from the data files described in [appearance](docs/APPEARANCE.md).
 - Everything else is generated.
 
+Regenerate the README previews from the checkout. `MUJOCO_GL=egl` selects the
+offscreen renderer on Linux with EGL support.
+
+```bash
+python -m pip install -e '.[dev]' Pillow
+MUJOCO_GL=egl python scripts/render-readme-previews.py
+```
+
 ## Related
 
-- [XTac-UMI G1 documentation](https://xenserobotics-ai.github.io/xtac-umi-g1-docs/)
+- [XTac UMI G1 documentation](https://xenserobotics-ai.github.io/xtac-umi-g1-docs/)
 - [TacCap-Gripper SDK](https://github.com/XenseRobotics-AI/taccap-gripper): motor
   control, IMU/encoder readout and per-device camera intrinsics
 
