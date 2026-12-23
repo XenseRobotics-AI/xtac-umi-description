@@ -202,8 +202,10 @@ def generate_side(output, side):
         return usd_path(joint.find("parent").get("link")) + "/" + name
 
     model = ET.Element("mujoco", model=f"taccap_master_{side}_kinematic")
+    # MuJoCo 3.3.0 tries to infer inertia from zero-mass visual meshes in auto mode.
     ET.SubElement(
-        model, "compiler", angle="radian", fusestatic="false", discardvisual="false"
+        model, "compiler", angle="radian", fusestatic="false", discardvisual="false",
+        inertiafromgeom="false",
     )
     ET.SubElement(model, "option", gravity="0 0 0")
     assets = ET.SubElement(model, "asset")
