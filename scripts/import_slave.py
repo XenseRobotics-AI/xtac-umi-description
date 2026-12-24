@@ -1,7 +1,7 @@
 """Adapt the hash-locked EL05 slave model snapshot to this package.
 
 ``vendor/taccap_slave/source`` is the released model (``SNAPSHOT_PREFIXES``),
-with authoring comments removed; ``vendor/taccap_slave/upstream.json`` locks the SHA-256
+with source comments removed; ``vendor/taccap_slave/upstream.json`` locks the SHA-256
 of every file. Only root names/attachment, motor effort, the camera frames,
 Xacro parameterization and appearance differ locally; physical properties are copied
 verbatim. Each visual is replaced by its per-material parts (``<stem>__<material>.STL``,
@@ -27,7 +27,7 @@ SOURCE = VENDOR / "source"
 ASSETS = ROOT / "ros/taccap_slave_description"
 PARTITION = ASSETS / "config/appearance.json"
 XACRO = "http://www.ros.org/wiki/xacro"
-# Only the shipped model is vendored; authoring records are not part of the release.
+# Only the released model data is vendored.
 SNAPSHOT_PREFIXES = ("LICENSES/", "meshes/", "urdf/")
 CAMERA_XYZ = "-0.02275 0 0.0585"
 # Optical frame on the outer apex of the camera window, along the optical axis.

@@ -26,7 +26,7 @@ def test_snapshot_and_shipped_meshes_match_upstream_lock():
     }
     assert actual == lock["files_sha256"]
     assert lock["version"] == "slave-v2026.10.23"
-    # Public package: the lock names the model release only, not where it is authored.
+    # The lock names the model release only.
     assert not {"repository", "path", "revision"} & set(lock)
     for relative, digest in actual.items():
         if relative.startswith("meshes/"):
@@ -60,8 +60,8 @@ def test_six_part_model_mass_and_camera_com(with_mount):
 
 
 @pytest.mark.parametrize("vendor", ["taccap_slave", "taccap_slave_rs00"])
-def test_vendored_urdfs_carry_no_authoring_comments(vendor):
-    """Snapshot URDFs ship model data only; authoring comments are stripped on import."""
+def test_vendored_urdfs_carry_no_source_comments(vendor):
+    """Snapshot URDFs ship model data only; source comments are stripped on import."""
     urdfs = sorted((Path(__file__).resolve().parents[1] / "vendor" / vendor / "source" / "urdf").glob("*.urdf"))
     assert urdfs
     for path in urdfs:

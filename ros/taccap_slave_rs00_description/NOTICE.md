@@ -5,7 +5,7 @@
 The left and right URDFs, per-material visual meshes with the XENSE fingertip
 silkscreen, collision meshes and physical properties are the Xense TacCap G1
 slave model release `slave-v2026.12.05`, kept in
-`vendor/taccap_slave_rs00/source/` with only authoring comments removed. [config/upstream.json](config/upstream.json)
+`vendor/taccap_slave_rs00/source/` with source comments removed. [config/upstream.json](config/upstream.json)
 records the SHA-256 of every snapshot file. See
 [the update workflow](../../docs/UPSTREAM_SLAVE.md).
 

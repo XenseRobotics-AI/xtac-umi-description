@@ -6,8 +6,23 @@
 
 - IMU reference frames on both masters (`<side>_imu_link`) and both RS00
   slaves (`taccap_imu_link`), including the variants with the adapter.
-  Each frame is fixed to the base and shares the EEF orientation. It adds
-  no mass, geometry or simulated sensor output.
+  Each frame is fixed to the base and shares the EEF orientation
+  (`rpy="0 0 0"`). It adds no mass, geometry or simulated sensor output.
+
+  | Model | Parent | IMU xyz from parent (m) |
+  | --- | --- | --- |
+  | RS00 left slave | `taccap_base_link` | `-0.0152 0.0272 0.0489` |
+  | RS00 right slave | `taccap_base_link` | `-0.0152 0.0325 0.0489` |
+  | Master, both sides | `<side>_base_link` | `-0.0014 0.0299 0.0285` |
+
+  With the adapter, the RS00 IMU stays at Z = 0.0609 m from
+  `taccap_mount_link` on both sides. All existing frames (including the
+  flange, EEF and camera optical frames), meshes, inertias, joint behaviour
+  and MuJoCo body IDs are unchanged.
+
+  If your application already publishes a static transform for the same IMU
+  child frame, remove the duplicate publisher when you use the model's
+  transform.
 
 ## 0.4.1 (2026-12-14)
 

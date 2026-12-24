@@ -20,7 +20,7 @@
     "urdf/taccap_g1_slave_with_mount.urdf": "7b857223b77ce32774879169721b82685f0cc36a7ee11b6246f32dd9bf91e2ac"
   },
   "local_patches": [
-    "Authoring comments removed from the snapshot URDFs; the model data is unchanged.",
+    "Source comments removed from the snapshot URDFs; the model data is unchanged.",
     "Retain downstream root frames: bare taccap_base_link; mounted taccap_mount_link. Remove upstream virtual flange_link from bare; rename mounted flange_link and flange_to_base_joint.",
     "Retain downstream finger motor effort 1.1 Nm (RobStride EL05).",
     "Generate prefixed Xacro and downstream URDF/MJCF/USD from the locked URDF snapshot; keep physical geometry, masses, COMs, inertia, joint origins, axes and mimic."
