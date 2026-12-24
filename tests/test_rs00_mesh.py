@@ -27,7 +27,7 @@ def test_snapshot_and_shipped_meshes_match_upstream_lock():
     }
     assert actual == lock["files_sha256"]
     assert lock["version"] == "slave-v2026.12.05"
-    # Public package: the lock names the model release only, not where it is authored.
+    # The lock names the model release only.
     assert not {"repository", "path", "revision"} & set(lock)
     for relative, digest in actual.items():
         if relative.startswith("meshes/"):

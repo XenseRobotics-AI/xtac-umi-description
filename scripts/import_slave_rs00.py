@@ -1,7 +1,7 @@
 """Adapt the hash-locked RS00 slave snapshot to this package.
 
 ``vendor/taccap_slave_rs00/source`` is the released model (``SNAPSHOT_PREFIXES``),
-with authoring comments removed; ``vendor/taccap_slave_rs00/upstream.json`` locks the
+with source comments removed; ``vendor/taccap_slave_rs00/upstream.json`` locks the
 SHA-256 of every file. The release ships one URDF pair per side, already split
 into per-material visual parts with the fingertip silkscreen, and already using
 this package's frame names. Locally the two sides are merged into one prefixable
@@ -30,7 +30,7 @@ MACRO = "taccap_g1_slave_rs00"
 OPTICAL_XYZ = "0 0 0.0257"
 XACRO = "http://www.ros.org/wiki/xacro"
 SIDES = ("left", "right")
-# Only the shipped model is vendored; authoring records are not part of the release.
+# Only the released model data is vendored.
 SNAPSHOT_PREFIXES = ("LICENSES/", "meshes/", "urdf/")
 MOUNT = ("taccap_mount_link", "taccap_mount_joint")
 ET.register_namespace("xacro", XACRO)

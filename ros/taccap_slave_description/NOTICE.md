@@ -4,7 +4,7 @@
 
 The URDF, six visual meshes, collision meshes and physical properties are the
 Xense TacCap G1 slave model release `slave-v2026.10.23` (RobStride EL05), kept in
-`vendor/taccap_slave/source/` with only authoring comments removed.
+`vendor/taccap_slave/source/` with source comments removed.
 [config/upstream.json](config/upstream.json) records the SHA-256 of every
 snapshot file. See [the update workflow](../../docs/UPSTREAM_SLAVE.md).
 
@@ -33,6 +33,5 @@ package. The RS00 slave is the separate package `taccap_slave_rs00_description`.
 
 ## Previous model
 
-Before this update, the model was a Xense robosuite-derived simulation asset,
-with robosuite's MIT notice retained in `LICENSES/robosuite.txt`. Repository
-history (`c46c088` onward) preserves it; no external source commit was recorded.
+Earlier releases of this model were a robosuite-derived simulation asset; the
+robosuite MIT notice is retained in `LICENSES/robosuite.txt`.

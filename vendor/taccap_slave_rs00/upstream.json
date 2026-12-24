@@ -78,7 +78,7 @@
     "urdf/taccap_g1_slave_right_with_mount_.urdf": "377a1cd9d264d00ee18ff7c525dde16a5ce15810159ddbbdfbf724e5bfeda2eb"
   },
   "local_patches": [
-    "Authoring comments removed from the snapshot URDFs; the model data is unchanged.",
+    "Source comments removed from the snapshot URDFs; the model data is unchanged.",
     "Merge the left and right upstream URDF pairs into one prefixable Xacro macro selected by side; the adapter link/joint is optional (with_mount).",
     "Generate downstream URDF/MJCF/USD per side from that macro; keep meshes, masses, COMs, inertia, joint origins, axes, limits (RS00 3.6 Nm) and mimic."
   ],
