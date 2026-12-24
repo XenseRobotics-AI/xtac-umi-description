@@ -272,6 +272,7 @@
       <link name="${prefix}taccap_eef_link" />
       <link name="${prefix}taccap_camera_link" />
       <link name="${prefix}taccap_camera_optical_link" />
+      <link name="${prefix}taccap_imu_link" />
       <xacro:if value="${with_mount}">
         <joint name="${prefix}taccap_mount_joint" type="fixed">
           <parent link="${prefix}taccap_mount_link" />
@@ -320,6 +321,11 @@
         <parent link="${prefix}taccap_base_link" />
         <child link="${prefix}taccap_camera_body_link" />
         <origin rpy="0 0 0" xyz="0 0 0" />
+      </joint>
+      <joint name="${prefix}taccap_imu_joint" type="fixed">
+        <parent link="${prefix}taccap_base_link" />
+        <child link="${prefix}taccap_imu_link" />
+        <origin xyz="-0.0152 0.0272 0.0489" rpy="0 0 0" />
       </joint>
     </xacro:if>
     <xacro:if value="${side == 'right'}">
@@ -560,6 +566,7 @@
       <link name="${prefix}taccap_eef_link" />
       <link name="${prefix}taccap_camera_link" />
       <link name="${prefix}taccap_camera_optical_link" />
+      <link name="${prefix}taccap_imu_link" />
       <xacro:if value="${with_mount}">
         <joint name="${prefix}taccap_mount_joint" type="fixed">
           <parent link="${prefix}taccap_mount_link" />
@@ -608,6 +615,11 @@
         <parent link="${prefix}taccap_base_link" />
         <child link="${prefix}taccap_camera_body_link" />
         <origin rpy="0 0 0" xyz="0 0 0" />
+      </joint>
+      <joint name="${prefix}taccap_imu_joint" type="fixed">
+        <parent link="${prefix}taccap_base_link" />
+        <child link="${prefix}taccap_imu_link" />
+        <origin xyz="-0.0152 0.0325 0.0489" rpy="0 0 0" />
       </joint>
     </xacro:if>
   </xacro:macro>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2 (2026-12-24)
+
+### Added
+
+- IMU reference frames on both masters (`<side>_imu_link`) and both RS00
+  slaves (`taccap_imu_link`), including the variants with the adapter.
+  Each frame is fixed to the base and shares the EEF orientation. It adds
+  no mass, geometry or simulated sensor output.
+
 ## 0.4.1 (2026-12-14)
 
 ### Fixed

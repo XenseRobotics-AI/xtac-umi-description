@@ -246,6 +246,7 @@
   <link name="taccap_eef_link" />
   <link name="taccap_camera_link" />
   <link name="taccap_camera_optical_link" />
+  <link name="taccap_imu_link" />
   <joint name="taccap_left_finger_joint" type="revolute">
     <parent link="taccap_base_link" />
     <child link="taccap_left_finger_link" />
@@ -287,5 +288,10 @@
     <parent link="taccap_base_link" />
     <child link="taccap_camera_body_link" />
     <origin rpy="0 0 0" xyz="0 0 0" />
+  </joint>
+  <joint name="taccap_imu_joint" type="fixed">
+    <parent link="taccap_base_link" />
+    <child link="taccap_imu_link" />
+    <origin rpy="0 0 0" xyz="-0.0152 0.0272 0.0489" />
   </joint>
 </robot>

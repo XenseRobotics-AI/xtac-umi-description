@@ -83,7 +83,7 @@
     },
     "mesh_conversion": "Binary .usdc converted from each side's source STL without changing vertices; both entry points share one mesh layer set",
     "shipped_layers_sha256": {
-      "usd/left.usda": "6b18fc4dee973077ee823d07c9b36aec9c51860ce5c38fd0afa9c466dc8825ce",
+      "usd/left.usda": "2713643c9aa2cb5b7ac393aec5595bcee08e1493dc2cc48a5ed0e5ce81c1ec33",
       "usd/left_open_close.usda": "210dd25382792505ec8c1f6a3cf418379d70a6a6024fff6c3d053e4f3c762781",
       "usd/meshes/left/base_link.usdc": "8a134b3a5905e2cf04fc6f22a83fe9162cbb49808fc4f521555bab5cb8f961a2",
       "usd/meshes/left/base_link__black.usdc": "c2520f88041bb502b58bd5d63fc6a598eed8dab259b687756bdd12697ccb3e75",
@@ -125,7 +125,7 @@
       "usd/meshes/right/link2_silkscreen.usdc": "060a0c98a6e04006d1685a7ba35182e6310cee50f7a87484f475ee55af7d99c2",
       "usd/meshes/right/link3.usdc": "46cddba308df7daaaafff2ef7c585d164a2bbafef879b3afcb6695b30cc4a3ff",
       "usd/meshes/right/link4.usdc": "dd38453a2368f73a4851d248ab688b077530f5d0ade50e933b4f39d24dcb26ca",
-      "usd/right.usda": "6a26edbde6cdee44b43617307959c1e45d04216e0cbd79579c518ed089a781b4",
+      "usd/right.usda": "80998e602cfda09476ae1135aef0c515b3dc6808a9386077b6dfafd60a59d058",
       "usd/right_open_close.usda": "25f667c0b523b212cde08dc71799b28445d9eddbf348e7dc6870ce26401fa6f9"
     }
   },
@@ -133,6 +133,20 @@
     "left": {
       "root": "left_base_link",
       "eef": "left_eef_link",
+      "imu": {
+        "link": "left_imu_link",
+        "parent": "left_base_link",
+        "xyz": [
+          -0.0014,
+          0.0299,
+          0.0285
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
       "active_joint": "left_right_joint",
       "mimic_joint": "left_left_joint",
       "flange_to_eef_xyz_m": [
@@ -166,6 +180,20 @@
     "right": {
       "root": "right_base_link",
       "eef": "right_eef_link",
+      "imu": {
+        "link": "right_imu_link",
+        "parent": "right_base_link",
+        "xyz": [
+          -0.0014,
+          0.0299,
+          0.0285
+        ],
+        "rpy": [
+          0,
+          0,
+          0
+        ]
+      },
       "active_joint": "right_right_joint",
       "mimic_joint": "right_left_joint",
       "flange_to_eef_xyz_m": [

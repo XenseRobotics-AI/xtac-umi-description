@@ -376,6 +376,13 @@ def Xform "Master"
             double3 xformOp:translate = (0, 0, -0.0115)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
+
+        def Xform "right_imu_link"
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (-0.0014, 0.0299, 0.0285)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
     }
 }
 

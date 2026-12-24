@@ -58,6 +58,7 @@ URDF、Xacro、MJCF、USD 中均相同。
 | `taccap_right_finger_link` | `taccap_right_finger_joint` | −Y 手指，主动，正角度张开 |
 | `taccap_left_finger_link` | `taccap_left_finger_joint` | +Y 手指，系数 −1 跟随 |
 | `taccap_eef_link` | `taccap_eef_joint`（fixed） | EEF |
+| `taccap_imu_link` | `taccap_imu_joint`（fixed） | IMU 参考坐标系（仅 RS00） |
 | `taccap_motor_link`、`taccap_camera_body_link` | fixed | 手指电机与相机模组（各自带质量和惯量） |
 | `taccap_camera_link`、`taccap_camera_optical_link` | fixed | 腕部相机 |
 
@@ -70,6 +71,7 @@ URDF、Xacro、MJCF、USD 中均相同。
 | `<side>_left_link` | `<side>_left_joint` | +Y 手指，系数 −1 跟随 |
 | `<side>_tracker_link` | `<side>_tracker_joint`（fixed） | PICO 追踪器基准（见下文），挂着圆饼网格 |
 | `<side>_eef_link` | `<side>_eef_joint`（fixed） | EEF |
+| `<side>_imu_link` | `<side>_imu_joint`（fixed） | IMU 参考坐标系 |
 | `<side>_camera_link`、`<side>_camera_optical_link` | fixed | 腕部相机 |
 | `<side>_follower_link` | `<side>_follower_joint`（fixed） | 与从爪对应的坐标系 |
 
@@ -86,6 +88,18 @@ URDF、Xacro、MJCF、USD 中均相同。
 | RS00 从爪 | `0.03485 0 0.2092578`（`taccap_base_link`）；相对 `taccap_mount_link` 为 `0.03485 0 0.2212578` |
 | EL05 从爪 | `0.036575 0 0.2009217`（`taccap_base_link`）；相对 `taccap_mount_link` 为 `0.036575 0 0.2129217` |
 | 主爪 | `0.036575 0 0.1894217`（`<side>_base_link`）；相对 `<side>_follower_link` 为 `0.036575 0 0.2009217` |
+
+## IMU
+
+IMU 坐标系固定在本体上，与 EEF 同向（RPY 为 `0 0 0`）。该坐标系无质量、无几何体，不产生模拟传感器读数。
+
+| 模型 | 父 link | IMU 相对父 link 的 xyz（m） |
+| --- | --- | --- |
+| RS00 左从爪 | `taccap_base_link` | `-0.0152 0.0272 0.0489` |
+| RS00 右从爪 | `taccap_base_link` | `-0.0152 0.0325 0.0489` |
+| 左右主爪 | `<side>_base_link` | `-0.0014 0.0299 0.0285` |
+
+安装转接件后，IMU 相对本体的位姿不变。两侧 RS00 的 IMU 相对 `taccap_mount_link` 的 Z 均为 0.0609 m。
 
 ## 腕部相机
 

@@ -68,6 +68,7 @@ Slave:
 | `taccap_right_finger_link` | `taccap_right_finger_joint` | −Y finger, driven, positive opens |
 | `taccap_left_finger_link` | `taccap_left_finger_joint` | +Y finger, mimics with multiplier −1 |
 | `taccap_eef_link` | `taccap_eef_joint` (fixed) | EEF |
+| `taccap_imu_link` | `taccap_imu_joint` (fixed) | IMU reference frame (RS00 only) |
 | `taccap_motor_link`, `taccap_camera_body_link` | fixed | Finger motor and camera module (own mass and inertia) |
 | `taccap_camera_link`, `taccap_camera_optical_link` | fixed | Wrist camera |
 
@@ -80,6 +81,7 @@ Master:
 | `<side>_left_link` | `<side>_left_joint` | +Y finger, mimics with multiplier −1 |
 | `<side>_tracker_link` | `<side>_tracker_joint` (fixed) | PICO tracker datum (see below); carries the puck mesh |
 | `<side>_eef_link` | `<side>_eef_joint` (fixed) | EEF |
+| `<side>_imu_link` | `<side>_imu_joint` (fixed) | IMU reference frame |
 | `<side>_camera_link`, `<side>_camera_optical_link` | fixed | Wrist camera |
 | `<side>_follower_link` | `<side>_follower_joint` (fixed) | Slave-equivalent frame |
 
@@ -98,6 +100,20 @@ Centre of the closed fingertips' most distal face, same axes as the root.
 | Slave RS00 | `0.03485 0 0.2092578` (`taccap_base_link`); `0.03485 0 0.2212578` from `taccap_mount_link` |
 | Slave EL05 | `0.036575 0 0.2009217` (`taccap_base_link`); `0.036575 0 0.2129217` from `taccap_mount_link` |
 | Master | `0.036575 0 0.1894217` (`<side>_base_link`); `0.036575 0 0.2009217` from `<side>_follower_link` |
+
+## IMU
+
+The IMU frame is fixed to the base and shares the EEF axes (RPY = `0 0 0`).
+It has no mass or geometry and adds no simulated sensor output.
+
+| Model | Parent | IMU xyz from parent (m) |
+| --- | --- | --- |
+| RS00 left | `taccap_base_link` | `-0.0152 0.0272 0.0489` |
+| RS00 right | `taccap_base_link` | `-0.0152 0.0325 0.0489` |
+| Master, both sides | `<side>_base_link` | `-0.0014 0.0299 0.0285` |
+
+The adapter leaves the base-relative pose unchanged. From `taccap_mount_link`,
+the RS00 IMU is at Z = 0.0609 m on either side.
 
 ## Wrist camera
 

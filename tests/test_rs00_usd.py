@@ -156,7 +156,13 @@ def test_usd_joint_frames_and_mass_match_mujoco(side, with_mount, opening):
             original_axes @ np.diag(body.inertia) @ original_axes.T,
             atol=1e-10,
         )
-    for name in ("taccap_eef_link", "taccap_mount_link") if with_mount else ("taccap_eef_link",):
+    imu = stage.GetPrimAtPath("/TacCap/taccap_base_link/taccap_imu_link")
+    assert imu.IsA(UsdGeom.Xform) and not imu.GetChildren()
+    assert not imu.HasAPI(UsdPhysics.RigidBodyAPI) and not imu.HasAPI(UsdPhysics.MassAPI)
+    frames = ["taccap_eef_link", "taccap_imu_link"]
+    if with_mount:
+        frames.append("taccap_mount_link")
+    for name in frames:
         pose = np.array(
             cache.GetLocalToWorldTransform(
                 stage.GetPrimAtPath(f"/TacCap/{name}" if name == "taccap_mount_link" else f"/TacCap/taccap_base_link/{name}")

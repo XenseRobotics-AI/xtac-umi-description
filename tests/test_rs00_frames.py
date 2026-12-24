@@ -39,20 +39,31 @@ def test_slave_geometry_inertias_and_eef_match_locked_upstream(side, with_mount,
     shift = np.eye(4)
     names = {"taccap_base_link", "taccap_motor_link", "taccap_camera_body_link",
              "taccap_left_finger_link", "taccap_right_finger_link", "taccap_eef_link",
-             "taccap_camera_link", "taccap_camera_optical_link"}
+             "taccap_camera_link", "taccap_camera_optical_link", "taccap_imu_link"}
     assert {l.get("name") for l in current.findall("link")} == names | ({"taccap_mount_link"} if with_mount else set())
     children = {j.find("child").get("link") for j in current.findall("joint")}
     assert {l.get("name") for l in current.findall("link")} - children == {"taccap_mount_link" if with_mount else "taccap_base_link"}
-    # The one local frame change: the optical frame moves 25.7 mm along +Z from
+    # The IMU is local to this package. Check it separately from the locked frames.
+    assert new_fk.keys() == old_fk.keys() | {"taccap_imu_link"}
+    imu = current.find("joint[@name='taccap_imu_joint']")
+    assert imu.get("type") == "fixed"
+    assert imu.find("parent").get("link") == "taccap_base_link"
+    assert imu.find("child").get("link") == "taccap_imu_link"
+    assert not list(current.find("link[@name='taccap_imu_link']"))
+    y = {"left": .0272, "right": .0325}[side]
+    pose = new_fk["taccap_imu_link"]
+    np.testing.assert_allclose(pose[:3, 3], [-.0152, y, .0609 if with_mount else .0489], atol=1e-12)
+    np.testing.assert_allclose(pose[:3, :3], new_fk["taccap_eef_link"][:3, :3], atol=1e-12)
+    # The optical frame moves 25.7 mm along +Z from
     # camera_link onto the window's outer apex (scripts/import_slave_rs00.py OPTICAL_XYZ).
     optical_shift = np.eye(4)
     optical_shift[2, 3] = OPTICAL_AHEAD
-    for name, pose in new_fk.items():
+    for name in old_fk:
         expected = shift @ old_fk[name]
         if name == "taccap_camera_optical_link":
             camera = old_fk["taccap_camera_link"]
             expected = shift @ camera @ optical_shift @ np.linalg.inv(camera) @ old_fk[name]
-        np.testing.assert_allclose(pose, expected, atol=1e-12)
+        np.testing.assert_allclose(new_fk[name], expected, atol=1e-12)
     old_visuals, new_visuals = visuals(original, old_fk), visuals(current, new_fk)
     assert old_visuals.keys() == new_visuals.keys()
     for mesh, pose in old_visuals.items():

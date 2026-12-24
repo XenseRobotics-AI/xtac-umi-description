@@ -29,6 +29,9 @@ PICO tracker side and the meshes. Use `<side>_tracker_link` for the tracker
 pose, and `<side>_follower_link` to match a slave. See the
 [frame specification](../../docs/TACCAP_FLANGE_FRAMES.md).
 
+`<side>_imu_link` is fixed to `<side>_base_link` with the EEF axes. Both hands
+use the same IMU offset in their respective base frames.
+
 `<side>_right_joint` drives, 0 to 0.5047 rad (28.92°), 0 = closed;
 `<side>_left_joint` mirrors it.
 
